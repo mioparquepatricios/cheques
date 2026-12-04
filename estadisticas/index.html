@@ -67,6 +67,8 @@
   .chip { font-size: 12.5px; border-radius: 6px; padding: 3px 8px; background: var(--gris); color: var(--texto2); }
   .chip b { font-variant-numeric: tabular-nums; }
   .chip.sube b { color: var(--verde); } .chip.baja b { color: var(--rojo); }
+  .chip:first-child { font-size: 14px; font-weight: 600; }
+  .estado small.prendas-linea { color: var(--texto); font-size: 14px; margin-top: 2px; }
   .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
   .mini { padding: 10px 10px; }
   .mini .t { font-size: 11.5px; color: var(--texto2); }
@@ -121,6 +123,21 @@
   .tabla-anual td.estimado, .m-estimado { background: #FCE9DC; }
   @media (prefers-color-scheme: dark) { .tabla-anual td.estimado, .m-estimado { background: #3a2416; } }
   .m-parcial, .m-estimado { padding: 0 4px; border-radius: 3px; }
+  .pestanas.chica button { height: 34px; font-size: 14px; }
+  .am { padding: 10px 14px; border-top: 1px solid var(--borde); }
+  .am:first-child { border-top: 0; }
+  .am.parcial { background: var(--amarillo-suave); } .am.estimado { background: #FCE9DC; } .am.tot { background: var(--gris); }
+  @media (prefers-color-scheme: dark) { .am.estimado { background: #3a2416; } }
+  .am .fila1 { display: grid; grid-template-columns: 92px 1fr 52px; gap: 8px; align-items: center; }
+  .am .mes { font-weight: 600; line-height: 1.15; } .am .mes small { display: block; font-weight: 400; font-size: 11px; color: var(--texto2); }
+  .am .pr { font-variant-numeric: tabular-nums; } .am .pr b { font-size: 17px; } .am .pr span { color: var(--texto2); font-size: 12.5px; }
+  .am .pista2 { position: relative; height: 8px; background: var(--gris); border-radius: 4px; margin-top: 4px; }
+  .am .pista2 i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+  .am .pista2 .centro { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--suave); }
+  .am .pp { text-align: right; font-weight: 700; font-size: 15px; }
+  .am .fila2 { font-size: 12px; color: var(--texto2); margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .am .fila2 b.sube, .am .pp.sube { color: var(--verde); } .am .fila2 b.baja, .am .pp.baja { color: var(--rojo); }
+  .am.futuro { color: var(--suave); }
   .lineas { margin-top: 8px; font-size: 13.5px; }
   .lineas div { display: flex; justify-content: space-between; padding: 8px 14px; border-top: 1px solid var(--borde); }
   .lineas div:first-child { border-top: 0; }
@@ -147,7 +164,7 @@
     </form>
   </section>
   <section id="pantalla-datos" hidden>
-    <div class="pestanas"><button data-p="diaria" class="activo">📅 Diaria</button><button data-p="anual">📊 Anual</button></div>
+    <div class="pestanas" id="pestanas-ppal"><button data-p="diaria" class="activo">📅 Diaria</button><button data-p="anual">📊 Anual</button></div>
     <div id="vista-diaria">
     <div class="meses" id="meses"></div>
     <div id="resumen"></div>
@@ -157,11 +174,14 @@
     <details class="tarjeta" id="metodo"></details>
     </div>
     <div id="vista-anual" hidden>
-      <div class="meses" id="metricas"><button data-k="pesos" class="activo">Pesos</button><button data-k="unid">Prendas</button><button data-k="usd">Dólares</button></div>
+      <div class="pestanas chica" id="an-modo"><button data-v="anio" class="activo">Año contra año</button><button data-v="todos">Todos los años</button></div>
+      <div class="meses" id="an-anios"></div>
+      <div class="meses" id="metricas" hidden><button data-k="unid" class="activo">Prendas</button><button data-k="pesos">Pesos</button><button data-k="ppp">Precio por prenda</button><button data-k="usd">Dólares</button></div>
       <div id="an-resumen"></div>
-      <h2 class="seccion">Mes a mes de cada año</h2>
-      <div class="tarjeta tabla-anual"><table id="an-tabla"></table></div>
-      <div class="nota">Deslizá la tabla hacia el costado para ver los años anteriores. El % es contra el mismo mes del año anterior. <span class="m-parcial">Amarillo</span> = mes en curso (se compara con los mismos días del año anterior). <span class="m-estimado">Naranja</span> = estimado (feb-2026, falla del sistema).</div>
+      <h2 class="seccion" id="an-titulo">Mes a mes</h2>
+      <div id="an-lista"></div>
+      <div class="tarjeta tabla-anual" id="an-caja-tabla" hidden><table id="an-tabla"></table></div>
+      <div class="nota" id="an-nota"></div>
     </div>
     <div class="pie"><span id="generado"></span><br><button id="btn-salir">Olvidar la contraseña en este celular</button></div>
   </section>
@@ -225,8 +245,10 @@ function pintar() {
     html = '<div class="tarjeta grande ' + (bien ? "bien" : "mal") + '"><div class="t">Vendido ' + (M.en_curso ? "hasta hoy (" + M.hasta + " de " + nm + ")" : "en " + nm) + "</div>" +
       '<div class="v">' + pesos(rp) + "</div>" +
       '<div class="estado ' + (bien ? "bien" : "mal") + '">' + flecha(rp, pp) + " de lo previsto" +
-      "<small>Previsto a esta altura: " + pesos(pp) + " · diferencia " + (dif >= 0 ? "+" : "−") + pesos(Math.abs(dif)) + "</small></div>" +
-      '<div class="comparar">' + chip(rp, ap, "pesos vs " + (M.anio - 1)) + chip(ru, apu, "prendas vs " + (M.anio - 1)) + "</div></div>" +
+      "<small>Previsto a esta altura: " + pesos(pp) + " · diferencia " + (dif >= 0 ? "+" : "−") + pesos(Math.abs(dif)) + "</small>" +
+      '<small class="prendas-linea">Prendas: <b>' + entero(ru) + "</b> (previstas " + entero(pu) + ") " + flecha(ru, pu) + "</small></div>" +
+      '<div class="t" style="margin-top:10px">Contra ' + (M.anio - 1) + " (mismos días de la semana):</div>" +
+      '<div class="comparar">' + chip(ru, apu, "prendas") + chip(rp, ap, "pesos") + (ru && apu ? chip(rp / ru, ap / apu, "precio por prenda") : "") + "</div></div>" +
       '<div class="tres">' +
       '<div class="tarjeta mini"><div class="t">Prendas</div><div class="v">' + entero(ru) + '</div><div class="s">previstas ' + entero(pu) + "</div></div>" +
       '<div class="tarjeta mini"><div class="t">Previsión del mes</div><div class="v">' + millones(M.total_p) + '</div><div class="s">' + entero(M.total_u) + " prendas</div></div>" +
@@ -258,74 +280,154 @@ function pintar() {
 }
 
 // ---------------------------------------------------------------- anual
-let metrica = "pesos", pestana = "diaria";
-const FMT = { pesos: millones, unid: entero, usd: (n) => "US$ " + entero(n) };
+let metrica = "unid", pestana = "diaria", modoAnual = "anio", anioElegido = null;
+const FMT = { pesos: millones, unid: entero, ppp: pesos, usd: (n) => "US$ " + entero(n) };
+const sg = (p) => (p >= 0 ? "+" : "") + p + "%";
 function pct(v, c) { return Math.round((v / c - 1) * 100); }
 function porcHtml(v, c) {
   if (v == null || !c) return "";
   const p = pct(v, c);
-  return '<small class="' + (p >= 0 ? "sube" : "baja") + '">' + (p >= 0 ? "+" : "") + p + "%</small>";
+  return '<small class="' + (p >= 0 ? "sube" : "baja") + '">' + sg(p) + "</small>";
 }
 function flechaAnual(v, c) {
   const p = pct(v, c);
   return '<b class="' + (p >= 0 ? "sube" : "baja") + '">' + (p >= 0 ? "▲ " : "▼ ") + Math.abs(p) + "%</b>";
 }
-function pintarAnual() {
-  const A = DATOS.anual, k = metrica, fmt = FMT[k];
-  const idx = {}; A.filas.forEach((f) => { idx[f.a * 100 + f.m] = f; });
-  const anios = [...new Set(A.filas.map((f) => f.a))].filter((a) => a >= 2022).sort((x, y) => y - x);  // más nuevo primero
-  const ult = A.filas[A.filas.length - 1], parcial = ult.parcial;
-  let ua = ult.a, um = parcial ? ult.m - 1 : ult.m;
+// Ayudantes sobre los datos anuales (mismas reglas que la app de la PC)
+function anualHelpers() {
+  const A = DATOS.anual, idx = {};
+  A.filas.forEach((f) => { idx[f.a * 100 + f.m] = f; });
+  const anios = [...new Set(A.filas.map((f) => f.a))].filter((a) => a >= 2022).sort((x, y) => x - y);
+  const ult = A.filas[A.filas.length - 1];
+  let ua = ult.a, um = ult.parcial ? ult.m - 1 : ult.m;
   if (um === 0) { ua -= 1; um = 12; }
-  const val = (a, m, key = k) => { const f = idx[a * 100 + m]; return f == null || f[key] == null ? null : f[key]; };
-  const comp = (a, m, key = k) => { const f = idx[a * 100 + m]; return f && f.parcial ? f["ant_" + key] : val(a - 1, m, key); };
-  const suma = (a, ms, key = k) => { let s = 0; for (const m of ms) { const v = val(a, m, key); if (v == null) return null; s += v; } return s; };
-  const nm = MESES[um - 1], acum = Array.from({ length: um }, (_, i) => i + 1);
-  // resumen arriba: las tres medidas
-  const lin = [["pesos", "En pesos"], ["unid", "En prendas"], ["usd", "En dólares"]];
-  let h = '<div class="tarjeta"><div class="lineas"><div><span><b>' + cap(nm) + " " + ua + "</b> contra " + nm + " " + (ua - 1) + "</span><span></span></div>";
-  for (const [key, t] of lin) { const a = val(ua, um, key), b = val(ua - 1, um, key); if (a != null && b) h += "<div><span>" + t + "</span>" + flechaAnual(a, b) + "</div>"; }
-  h += "</div></div>";
-  h += '<div class="tarjeta" style="margin-top:8px"><div class="lineas"><div><span><b>Enero a ' + nm + " " + ua + "</b> contra " + (ua - 1) + "</span><span></span></div>";
-  for (const [key, t] of lin) { const a = suma(ua, acum, key), b = suma(ua - 1, acum, key); if (a != null && b) h += "<div><span>" + t + "</span>" + flechaAnual(a, b) + "</div>"; }
-  h += "</div></div>";
-  if (k === "pesos") h += '<div class="nota">Con la inflación, en pesos siempre da más: las prendas y los dólares muestran si se vendió más de verdad.</div>';
-  $("an-resumen").innerHTML = h;
-  // tabla: filas = meses, columnas = años
-  let t = "<thead><tr><th></th>" + anios.map((a) => "<th>" + a + "</th>").join("") + "</tr></thead><tbody>";
-  for (let m = 1; m <= 12; m++) {
-    t += "<tr><th>" + cap(MESES[m - 1]) + "</th>";
-    for (const a of anios) {
-      const f = idx[a * 100 + m], v = val(a, m);
-      if (v == null) { t += "<td></td>"; continue; }
-      const cls = f.parcial ? "parcial" : f.estimado ? "estimado" : "";
-      const nota = f.parcial ? '<small class="nt">al ' + f.hasta + "/" + m + "</small>" : f.estimado ? '<small class="nt">estimado</small>' : "";
-      t += '<td class="' + cls + '">' + fmt(v) + porcHtml(v, comp(a, m)) + nota + "</td>";
-    }
-    t += "</tr>";
+  const base = (a, m) => { const f = idx[a * 100 + m]; return f ? { pesos: f.pesos, unid: f.unid, usd: f.usd } : null; };
+  const contra = (a, m) => { const f = idx[a * 100 + m]; return f && f.parcial ? { pesos: f.ant_pesos, unid: f.ant_unid, usd: f.ant_usd } : base(a - 1, m); };
+  const junta = (ds, k) => {
+    if (!ds.length || ds.some((d) => d == null)) return null;
+    if (k === "ppp") { const u = ds.reduce((s, d) => s + (d.unid || 0), 0); return u ? ds.reduce((s, d) => s + (d.pesos || 0), 0) / u : null; }
+    if (ds.some((d) => d[k] == null)) return null;
+    return ds.reduce((s, d) => s + d[k], 0);
+  };
+  const inflacion = (a, ms) => {
+    let x = 0, y = 0, n = 0;
+    for (const m of ms) { const f = idx[a * 100 + m], g = idx[(a - 1) * 100 + m]; if (f && g && f.ipc && g.ipc) { x += f.ipc; y += g.ipc; n++; } }
+    return n ? pct(x, y) : null;
+  };
+  return { idx, anios, ult, ua, um, base, contra, junta, inflacion };
+}
+function pintarAnual() {
+  const H = anualHelpers(), { idx, anios, ult, ua, um, base, contra, junta, inflacion } = H;
+  if (!anios.includes(anioElegido)) anioElegido = anios[anios.length - 1];
+  const porAnio = modoAnual === "anio";
+  $("an-anios").hidden = !porAnio; $("metricas").hidden = porAnio;
+  $("an-lista").hidden = !porAnio; $("an-caja-tabla").hidden = porAnio;
+  $("an-anios").innerHTML = anios.slice().reverse().map((a) => '<button data-a="' + a + '" class="' + (a === anioElegido ? "activo" : "") + '">' + a + " vs " + (a - 1) + "</button>").join("");
+  $("an-anios").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { anioElegido = +b.dataset.a; pintarAnual(); }));
+  // resumen arriba: prendas primero, después pesos = prendas + precio por prenda, e inflación
+  const Y = porAnio ? anioElegido : ua;
+  let ms = [];
+  if (Y === ua) for (let m = 1; m <= um; m++) ms.push(m); else for (let m = 1; m <= 12; m++) if (idx[Y * 100 + m]) ms.push(m);
+  if (!ms.length) ms = [ult.m];
+  const nper = ms.length > 1 ? (ms.length < 12 ? "Enero a " + MESES[ms[ms.length - 1] - 1] + " " + Y : "Todo " + Y) : cap(MESES[ms[0] - 1]) + " " + Y;
+  const act = ms.map((m) => base(Y, m)), ant = ms.map((m) => contra(Y, m));
+  const u = junta(act, "unid"), cu = junta(ant, "unid"), p = junta(act, "pesos"), cp = junta(ant, "pesos");
+  const pr = junta(act, "ppp"), cpr = junta(ant, "ppp"), inf = inflacion(Y, ms);
+  let h = '<div class="tarjeta grande ' + (u >= cu ? "bien" : "mal") + '"><div class="t">' + nper + " contra " + (Y - 1) + ", en prendas</div>";
+  if (u && cu) {
+    h += '<div class="v">' + entero(u) + ' <span style="font-size:15px;font-weight:400;color:var(--texto2)">contra ' + entero(cu) + "</span></div>" +
+      '<div class="estado ' + (u >= cu ? "bien" : "mal") + '">' + flecha(u, cu) + " en prendas</div>" +
+      '<div class="comparar"><span class="chip ' + (p >= cp ? "sube" : "baja") + '">pesos <b>' + sg(pct(p, cp)) + "</b></span>" +
+      '<span class="chip ' + (pr >= cpr ? "sube" : "baja") + '">precio por prenda <b>' + sg(pct(pr, cpr)) + "</b></span>" +
+      (inf != null ? '<span class="chip">inflación <b>' + inf + "%</b></span>" : "") + "</div>" +
+      '<div class="nota" style="margin:8px 0 0">En pesos ' + sg(pct(p, cp)) + " = prendas " + sg(pct(u, cu)) + " y precio por prenda " + sg(pct(pr, cpr)) + "." +
+      (inf != null ? " El precio por prenda subió " + (pct(pr, cpr) < inf ? "MENOS" : "MÁS") + " que la inflación." : "") + "</div>";
   }
-  t += '<tr class="tot"><th>Ene a ' + nm.slice(0, 3) + "</th>" + anios.map((a) => { const v = suma(a, acum); return "<td>" + (v == null ? "" : fmt(v) + porcHtml(v, suma(a - 1, acum))) + "</td>"; }).join("") + "</tr>";
-  t += '<tr class="tot"><th>Total año</th>' + anios.map((a) => {
+  h += "</div>";
+  h += '<div class="nota">Con la inflación los pesos siempre crecen: lo que muestra si se vendió más de verdad son las <b>prendas</b>.</div>';
+  $("an-resumen").innerHTML = h;
+  if (porAnio) {
+    $("an-titulo").textContent = "Mes a mes: " + Y + " contra " + (Y - 1);
+    pintarAnio(H, Y);
+    $("an-nota").innerHTML = "La barra es la diferencia en prendas contra el mismo mes de " + (Y - 1) + ". <span class=\"m-parcial\">Amarillo</span> = mes en curso (contra los mismos días de la semana de " + (Y - 1) + "). <span class=\"m-estimado\">Naranja</span> = estimado (feb-2026, falla del sistema). Inflación: INDEC.";
+  } else {
+    $("an-titulo").textContent = "Todos los años";
+    pintarTodos(H);
+    $("an-nota").innerHTML = "Deslizá la tabla hacia el costado para ver los años anteriores. El % es contra el mismo mes del año anterior. <span class=\"m-parcial\">Amarillo</span> = mes en curso. <span class=\"m-estimado\">Naranja</span> = estimado (feb-2026).";
+  }
+}
+function pintarAnio(H, Y) {
+  const { idx, ua, um, base, contra, junta, inflacion } = H;
+  const filas = [];
+  for (let m = 1; m <= 12; m++) filas.push([cap(MESES[m - 1]), [m], false]);
+  if (Y === ua && um < 12) filas.push(["Enero a " + MESES[um - 1].slice(0, 3) + ".", Array.from({ length: um }, (_, i) => i + 1), true]);
+  const todos = []; for (let m = 1; m <= 12; m++) if (idx[Y * 100 + m]) todos.push(m);
+  filas.push(["Total del año", todos, true]);
+  $("an-lista").innerHTML = '<div class="tarjeta">' + filas.map(([nombre, ms, tot]) => {
+    const f = !tot ? idx[Y * 100 + ms[0]] : null;
+    if (!ms.length || ms.some((m) => !idx[Y * 100 + m])) {  // mes que todavía no llegó
+      const prev = !tot ? base(Y - 1, ms[0]) : null;
+      return '<div class="am futuro"><div class="fila1"><span class="mes">' + nombre + "</span><span class=\"pr\"><span>" +
+        (prev ? (Y - 1) + ": " + entero(prev.unid) + " prendas" : "") + "</span></span><span></span></div></div>";
+    }
+    const act = ms.map((m) => base(Y, m)), ant = ms.map((m) => contra(Y, m));
+    const u = junta(act, "unid"), cu = junta(ant, "unid"), p = junta(act, "pesos"), cp = junta(ant, "pesos");
+    const pr = junta(act, "ppp"), cpr = junta(ant, "ppp"), inf = inflacion(Y, ms);
+    const cls = tot ? "tot" : f && f.parcial ? "parcial" : f && f.estimado ? "estimado" : "";
+    const nota = f && f.parcial ? "al " + f.hasta + "/" + f.m : f && f.estimado ? "estimado" : "";
+    let barra = "", pp = "";
+    if (cu) {
+      const d = pct(u, cu), ancho = Math.min(50, Math.abs(d)), col = d >= 0 ? "var(--verde)" : "var(--rojo)";
+      barra = '<div class="pista2"><i style="background:' + col + ";" + (d >= 0 ? "left:50%" : "right:50%") + ";width:" + ancho + '%"></i><span class="centro"></span></div>';
+      pp = '<span class="pp ' + (d >= 0 ? "sube" : "baja") + '">' + sg(d) + "</span>";
+    }
+    const b = (v, c) => (c ? '<b class="' + (v >= c ? "sube" : "baja") + '">' + sg(pct(v, c)) + "</b>" : "");
+    return '<div class="am ' + cls + '"><div class="fila1"><span class="mes">' + nombre + (nota ? "<small>" + nota + "</small>" : "") + "</span>" +
+      '<span class="pr"><b>' + entero(u) + "</b> <span>prendas · " + (Y - 1) + ": " + (cu ? entero(cu) : "—") + "</span>" + barra + "</span>" + pp + "</div>" +
+      '<div class="fila2"><span>' + millones(p) + " " + b(p, cp) + "</span><span>precio x prenda " + pesos(pr) + " " + b(pr, cpr) + "</span>" +
+      (inf != null ? "<span>inflación " + inf + "%</span>" : "") + "</div></div>";
+  }).join("") + "</div>";
+}
+function pintarTodos(H) {
+  const { idx, anios, um, base, contra, junta } = H, k = metrica, fmt = FMT[k];
+  const cols = anios.slice().reverse();  // más nuevo primero
+  const nm = MESES[um - 1], acum = Array.from({ length: um }, (_, i) => i + 1);
+  const celda = (a, ms, cls, nota) => {
+    if (!ms.length) return "<td></td>";
+    const v = junta(ms.map((m) => base(a, m)), k);
+    if (v == null) return "<td></td>";
+    return '<td class="' + cls + '">' + fmt(v) + porcHtml(v, junta(ms.map((m) => contra(a, m)), k)) + (nota ? '<small class="nt">' + nota + "</small>" : "") + "</td>";
+  };
+  let t = "<thead><tr><th></th>" + cols.map((a) => "<th>" + a + "</th>").join("") + "</tr></thead><tbody>";
+  for (let m = 1; m <= 12; m++) {
+    t += "<tr><th>" + cap(MESES[m - 1]) + "</th>" + cols.map((a) => {
+      const f = idx[a * 100 + m];
+      if (!f) return "<td></td>";
+      return celda(a, [m], f.parcial ? "parcial" : f.estimado ? "estimado" : "", f.parcial ? "al " + f.hasta + "/" + m : f.estimado ? "estimado" : "");
+    }).join("") + "</tr>";
+  }
+  t += '<tr class="tot"><th>Ene a ' + nm.slice(0, 3) + "</th>" + cols.map((a) => celda(a, acum, "", "")).join("") + "</tr>";
+  t += '<tr class="tot"><th>Total año</th>' + cols.map((a) => {
     const ms = []; for (let m = 1; m <= 12; m++) if (idx[a * 100 + m]) ms.push(m);
-    const v = suma(a, ms); if (v == null) return "<td></td>";
-    let c, nota = "";
-    if (a === ult.a && parcial) {
-      const c0 = suma(a - 1, ms.slice(0, -1)), ca = comp(ult.a, ult.m);
-      c = c0 == null || ca == null ? null : c0 + ca; nota = '<small class="nt">hasta el ' + ult.hasta + "/" + ult.m + "</small>";
-    } else c = ms.length === 12 ? suma(a - 1, ms) : null;
-    return "<td>" + fmt(v) + porcHtml(v, c) + nota + "</td>";
+    const last = idx[a * 100 + ms[ms.length - 1]];
+    return celda(a, ms, "", last && last.parcial ? "hasta el " + last.hasta + "/" + last.m : "");
   }).join("") + "</tr></tbody>";
   $("an-tabla").innerHTML = t;
 }
 function cambiarPestana(p) {
   pestana = p;
-  document.querySelectorAll(".pestanas button").forEach((b) => b.classList.toggle("activo", b.dataset.p === p));
+  document.querySelectorAll("#pestanas-ppal button").forEach((b) => b.classList.toggle("activo", b.dataset.p === p));
   $("vista-diaria").hidden = p !== "diaria"; $("vista-anual").hidden = p !== "anual";
   const M = DATOS.meses[elegido], nm = MESES[M.mes - 1];
   $("subtitulo").textContent = p === "anual" ? "Mes a mes de cada año" : cap(nm) + " " + M.anio + (M.en_curso ? " · al " + M.hasta + " de " + nm : " · mes cerrado");
   if (p === "anual") pintarAnual();
 }
-document.querySelectorAll(".pestanas button").forEach((b) => b.addEventListener("click", () => { cambiarPestana(b.dataset.p); scrollTo(0, 0); }));
+document.querySelectorAll("#pestanas-ppal button").forEach((b) => b.addEventListener("click", () => { cambiarPestana(b.dataset.p); scrollTo(0, 0); }));
+document.querySelectorAll("#an-modo button").forEach((b) => b.addEventListener("click", () => {
+  modoAnual = b.dataset.v;
+  document.querySelectorAll("#an-modo button").forEach((x) => x.classList.toggle("activo", x === b));
+  pintarAnual();
+}));
 document.querySelectorAll("#metricas button").forEach((b) => b.addEventListener("click", () => {
   metrica = b.dataset.k;
   document.querySelectorAll("#metricas button").forEach((x) => x.classList.toggle("activo", x === b));
@@ -342,7 +444,7 @@ function mostrar(d) {
   $("generado").textContent = "Actualizado el " + d.generado.slice(8, 10) + "/" + d.generado.slice(5, 7) + " a las " + d.generado.slice(11, 16) +
     " con los datos de LINCE (se actualiza todos los días a las 19:30)";
   pintar();
-  if (!d.anual) document.querySelector(".pestanas").hidden = true;
+  if (!d.anual) $("pestanas-ppal").hidden = true;
   else if (location.hash === "#anual") cambiarPestana("anual");
   $("cargando").hidden = true; $("pantalla-clave").hidden = true; $("pantalla-datos").hidden = false;
 }
