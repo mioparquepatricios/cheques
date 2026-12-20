@@ -263,6 +263,7 @@ function pintar() {
   const max = Math.max(1, ...M.dias.map((x) => Math.max(x.prev_p, x.real_p || 0)));
   $("dias").innerHTML = M.dias.map((x) => {
     const sem = x.sem.slice(0, 3), paso = x.d <= M.hasta;
+    if (x.nota && paso && x.real_p) return '<div class="dia"><span class="dn">' + sem + " " + x.d + '</span><span>Abierto (día extra) · ' + x.real_u + ' prendas</span><span class="der"><b>' + pesos(x.real_p) + "</b></span></div>";  // domingo/feriado que se abrió igual
     if (x.nota) return '<div class="dia cerrado"><span class="dn">' + sem + " " + x.d + '</span><span>' + x.nota + '</span><span class="der">' + (paso && x.real_p ? pesos(x.real_p) : "") + "</span></div>";
     const okDia = paso && x.real_p >= x.prev_p;
     const barras = '<div class="barras"><div class="b p" style="width:' + (x.prev_p / max * 100).toFixed(1) + '%"></div>' +
