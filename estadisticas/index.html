@@ -190,7 +190,7 @@
 const LS_CLAVE = "chequesMioClave";  // la misma que la página de Cheques
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const $ = (id) => document.getElementById(id);
-let cifrado = null, DATOS = null, elegido = 0;
+let claveActual = null, cifrado = null, DATOS = null, elegido = 0;
 
 function guardar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
 function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -437,13 +437,14 @@ document.querySelectorAll("#metricas button").forEach((b) => b.addEventListener(
 
 async function abrir(clave, recordar) {
   const d = await descifrar(cifrado, clave);
+  claveActual = clave;
   if (recordar) guardar(LS_CLAVE, clave);
   mostrar(d);
 }
 function mostrar(d) {
-  DATOS = d; elegido = 0;
+  DATOS = d; elegido = 0; ultimaBusqueda = Date.now();
   $("generado").textContent = "Actualizado el " + d.generado.slice(8, 10) + "/" + d.generado.slice(5, 7) + " a las " + d.generado.slice(11, 16) +
-    " con los datos de LINCE (se actualiza todos los días a las 19:30)";
+    " con los datos de LINCE (se actualiza solo cuando hay ventas nuevas)";
   pintar();
   if (!d.anual) $("pestanas-ppal").hidden = true;
   else if (location.hash === "#anual") cambiarPestana("anual");
@@ -463,6 +464,27 @@ async function iniciar() {
   if (g) { try { await abrir(g, true); return; } catch (e) { guardar(LS_CLAVE, null); } }
   pedirClave();
 }
+// Con la página abierta (o al volver a ella) busca datos nuevos, sin recargar ni cambiar lo que se está mirando
+let ultimaBusqueda = 0;
+async function refrescar() {
+  if (!DATOS || !cifrado || document.hidden || Date.now() - ultimaBusqueda < 60000) return;
+  ultimaBusqueda = Date.now();
+  try {
+    const r = await fetch("estadisticas.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const c = await r.json();
+    if (c.datos === cifrado.datos) return;
+    const d = await descifrar(c, claveActual);
+    const M = DATOS.meses[elegido], y = scrollY, p = pestana;
+    cifrado = c; mostrar(d);
+    const i = d.meses.findIndex((x) => x.anio === M.anio && x.mes === M.mes);
+    if (i > 0) { elegido = i; pintar(); }
+    if (d.anual) cambiarPestana(p);
+    scrollTo(0, y);
+  } catch (e) {}  // sin conexión: queda lo que se estaba viendo
+}
+setInterval(refrescar, 5 * 60000);
+document.addEventListener("visibilitychange", refrescar);
 $("form-clave").addEventListener("submit", async (e) => {
   e.preventDefault();
   try { await abrir($("clave").value, $("recordar").checked); }
