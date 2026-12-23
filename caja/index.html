@@ -1,0 +1,2095 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caja MIO">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icono-192.png">
+<title>Caja Diaria MIO</title>
+<link rel="icon" href="icono-192.png">
+<style>
+  :root{
+    --bg:#f4f6f9; --surface:#ffffff; --border:#e3e7ed; --border2:#d4dae3;
+    --text:#0f172a; --text2:#475569; --muted:#8a96a8;
+    --side:#111827; --side2:#1f2937; --sidetx:#cbd5e1;
+    --accent:#2563eb; --accent-dk:#1d4ed8; --accent-soft:#eff4ff;
+    --pos:#059669; --pos-soft:#ecfdf5; --neg:#dc2626; --neg-soft:#fef2f2; --warn:#d97706; --warn-soft:#fffbeb;
+    --mp:#0ea5e9; --pw:#7c3aed; --res:#0d9488; --res-soft:#f0fdfa; --bank:#4f46e5; --own:#b45309;
+    --radius:12px; --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .num,td.r,.kpi .v,.monto-g{font-variant-numeric:tabular-nums}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+  /* ---------- Estructura ---------- */
+  .app{display:flex;min-height:100vh}
+  .side{width:232px;flex:0 0 232px;background:var(--side);color:var(--sidetx);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .marca{padding:22px 20px 18px;border-bottom:1px solid #ffffff14}
+  .marca .logo{display:flex;align-items:center;gap:10px}
+  .marca .cuad{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#0d9488);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;letter-spacing:.5px}
+  .marca b{display:block;color:#fff;font-size:15px;letter-spacing:.2px}
+  .marca small{color:#8b98ab;font-size:12px}
+  nav{padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+  nav button{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;color:var(--sidetx);padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+  nav button:hover{background:#ffffff0d;color:#fff}
+  nav button.on{background:var(--side2);color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+  .side-res{margin:auto 14px 14px;padding:14px;border-radius:10px;background:linear-gradient(160deg,#0f2f2d,#11312f);border:1px solid #14b8a633}
+  .side-res .fila-r{display:flex;justify-content:space-between;align-items:center}
+  .ojo{background:none;border:0;color:#5eead4;cursor:pointer;padding:3px;border-radius:5px;display:flex} .ojo:hover{background:#ffffff14}
+  .side-res .t{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#5eead4}
+  .side-res .v{font-size:20px;font-weight:700;color:#fff;margin-top:2px}
+  .side-ver{font-size:11px;color:#64748b;padding:0 20px 16px}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  .top h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.2px}
+  .top .sub{color:var(--text2);font-size:13px}
+  .top-der{display:flex;align-items:center;gap:10px}
+  .fecha{display:flex;align-items:center;border:1px solid var(--border2);border-radius:8px;overflow:hidden;background:#fff}
+  .fecha button{background:#fff;border:0;padding:8px 10px;cursor:pointer;color:var(--text2);display:flex}
+  .fecha button:hover{background:#f1f5f9}
+  .fecha input{border:0;border-left:1px solid var(--border);border-right:1px solid var(--border);border-radius:0;padding:7px 8px;width:auto;font:inherit;height:36px}
+  .contenido{padding:22px 28px 40px;max-width:1500px;width:100%}
+
+  /* ---------- Componentes ---------- */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+  .card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .card-h h2{margin:0;font-size:15px;font-weight:650}
+  .card-h p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+  .paso{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;margin-top:18px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;position:relative;overflow:hidden}
+  .kpi .t{font-size:12px;color:var(--text2);font-weight:500}
+  .kpi .v{font-size:23px;font-weight:700;margin-top:4px;letter-spacing:-.3px}
+  .kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .kpi.acc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--accent))}
+  label{display:block;font-size:12.5px;font-weight:500;color:var(--text2);margin:10px 0 5px}
+  input,select{font:inherit;font-size:14px;height:38px;padding:0 11px;border:1px solid var(--border2);border-radius:8px;width:100%;background:#fff;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #2563eb22}
+  input:disabled,select:disabled{background:#f8fafc;color:var(--text2)}
+  input.monto{text-align:right;font-variant-numeric:tabular-nums}
+  .fila{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .fila > *{flex:1;min-width:110px}
+  .fila label{margin-top:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 16px;border-radius:8px;border:1px solid transparent;background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;flex:0 0 auto;white-space:nowrap}
+  .btn:hover{background:var(--accent-dk)}
+  .btn.sec{background:#fff;color:var(--text);border-color:var(--border2)} .btn.sec:hover{background:#f8fafc}
+  .btn.peligro{background:#fff;color:var(--neg);border-color:#fecaca} .btn.peligro:hover{background:var(--neg-soft)}
+  .btn.res{background:var(--res)} .btn.res:hover{background:#0f766e}
+  .btn:disabled{opacity:.45;cursor:default}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px;background:#fafbfc}
+  td.r,th.r{text-align:right}
+  tr.tot td{font-weight:700;border-top:1px solid var(--text);border-bottom:0;background:#fafbfc}
+  .x{background:none;border:0;color:#b6bfcc;cursor:pointer;padding:2px;border-radius:4px;display:inline-flex}
+  .x:hover{color:var(--neg);background:var(--neg-soft)}
+  .x svg{width:15px;height:15px}
+  .vacio{color:var(--muted);padding:14px 4px;text-align:center;font-size:13px}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .b-gasto{background:#f1f5f9;color:#475569} .b-res{background:var(--res-soft);color:#0f766e} .b-bank{background:#eef2ff;color:var(--bank)}
+  .b-own{background:#fff7ed;color:var(--own)} .b-adel{background:#fdf2f8;color:#be185d} .b-in{background:var(--pos-soft);color:var(--pos)}
+  .b-mp{background:#e0f2fe;color:#0369a1} .b-pw{background:#f3e8ff;color:#6d28d9}
+  .estado{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
+  .estado.abierta{background:var(--pos-soft);color:var(--pos)} .estado.cerrada{background:#f1f5f9;color:var(--text2)}
+  .seg{display:inline-flex;background:#f1f5f9;border-radius:9px;padding:3px;gap:3px}
+  .seg button{border:0;background:none;padding:7px 18px;border-radius:7px;font:inherit;font-weight:600;font-size:13px;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:7px}
+  .seg button .p{width:8px;height:8px;border-radius:50%}
+  .seg button.on{background:#fff;color:var(--text);box-shadow:var(--shadow)}
+  .lin{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #eef1f5;font-size:13.5px}
+  .lin:last-child{border-bottom:0}
+  .lin .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  .lin.fuerte{font-weight:650}
+  .lin.fuerte .v{font-size:17px}
+  .lin.sub{font-size:12.5px;color:var(--text2);padding:6px 0 6px 12px}
+  .total-box{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:13px 16px;border-radius:10px;background:#f8fafc;border:1px solid var(--border)}
+  .total-box .t{font-weight:600;color:var(--text2)} .total-box .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+  .resultado{margin:14px 0 4px;padding:12px 16px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-weight:650}
+  .resultado .v{font-size:19px;font-variant-numeric:tabular-nums}
+  .resultado.ok{background:var(--pos-soft);color:var(--pos);border:1px solid #a7f3d0}
+  .resultado.falta{background:var(--neg-soft);color:var(--neg);border:1px solid #fecaca}
+  .resultado.sobra{background:var(--warn-soft);color:var(--warn);border:1px solid #fde68a}
+  .resultado.pend{background:#f8fafc;color:var(--muted);border:1px dashed var(--border2)}
+  .billetes td{padding:5px 8px}
+  .billetes input{height:32px;width:84px;text-align:center}
+  .billete{display:inline-block;min-width:74px;padding:3px 8px;border-radius:5px;background:#f1f5f9;border:1px solid var(--border);font-weight:600;font-size:12.5px;text-align:right}
+  .aviso{display:none;align-items:center;gap:10px;background:#f8fafc;border:1px solid var(--border2);color:var(--text2);padding:11px 16px;border-radius:10px;margin-bottom:18px;font-size:13.5px}
+  .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+  .acciones .esp{flex:1}
+  .card.reserva{border-top:3px solid var(--res)}
+  .agregar-box{background:#fafbfc;border:1px solid var(--border);border-radius:10px;padding:12px}
+  .traer-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:12px;border:1px dashed var(--mp);border-radius:10px;background:#f0f9ff}
+  .traer-box .hint{flex:1;min-width:200px}
+  .lnk{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;padding:0}
+  .lnk:disabled{opacity:.45;cursor:default}
+  .modal-fondo{position:fixed;inset:0;background:#0f172a66;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+  .modal{background:var(--surface);border-radius:14px;box-shadow:0 20px 50px #0004;width:100%;max-width:820px;padding:20px 22px}
+  .modal h2{margin:0 0 4px} .modal .pie{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .modal ol{padding-left:20px;line-height:1.6;font-size:13.5px}
+  .modal tr.ya td{color:var(--muted)} .modal input[type=checkbox]{width:18px;height:18px}
+  .modal select{height:32px;font-size:13px;padding:0 6px}
+  .clic{cursor:pointer} .clic:hover td{background:#f8fafc}
+  details summary{cursor:pointer;color:var(--text2);font-size:13px;margin-top:12px}
+  /* gráfico */
+  .graf{position:relative;height:220px;display:flex;align-items:flex-end;gap:4px;padding:8px 0 0;border-bottom:1px solid var(--border2);
+        background:repeating-linear-gradient(to top,transparent 0,transparent 54px,#eef1f5 54px,#eef1f5 55px)}
+  .graf .b{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;min-width:6px}
+  .graf .b > div:first-child{border-radius:3px 3px 0 0}
+  .graf .b:hover{filter:brightness(1.08)}
+  .ejes{display:flex;gap:4px;font-size:10.5px;color:var(--muted);margin-top:5px} .ejes span{flex:1;text-align:center;min-width:6px}
+  .leyenda{display:flex;gap:16px;font-size:12px;color:var(--text2);margin-top:10px;flex-wrap:wrap}
+  .leyenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .barra-h{height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin-top:5px} .barra-h div{height:100%;background:#94a3b8;border-radius:3px}
+  .pct{color:var(--muted);font-weight:500;font-size:12px;margin-left:6px}
+  /* Caja del día: pantalla principal resumida + una pantalla por paso */
+  .todo-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding:14px 16px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0}
+  .todo-box .btn{height:46px;font-size:15px;padding:0 22px;background:#059669;border-color:#059669} .todo-box .hint{flex:1;min-width:220px;margin:0;font-size:13.5px}
+  #vistaDia:not(.resumen) #barraTodo{display:none}
+  .todo-l{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eef2f7;font-size:14px} .todo-l .ic{flex:0 0 22px;font-weight:700;font-size:16px} .todo-l b{display:block}
+  .pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:18px}
+  .paso-t{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;cursor:pointer;font:inherit;color:var(--text);transition:border-color .15s,box-shadow .15s,transform .1s}
+  .paso-t:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(37,99,235,.12)}
+  .paso-t:active{transform:scale(.99)}
+  .paso-t .n{flex:0 0 38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+  .paso-t .n svg{width:20px;height:20px}
+  .paso-t.listo .n{background:var(--pos-soft);color:var(--pos)}
+  .paso-t .cuerpo{flex:1;min-width:0}
+  .paso-t .tt{font-size:13px;color:var(--text2);font-weight:600}
+  .paso-t .vv{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .paso-t .ss{font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .paso-t .ir{color:var(--muted);font-size:13px;font-weight:600;display:flex;align-items:center;gap:2px;white-space:nowrap}
+  .paso-t:hover .ir{color:var(--accent)}
+  #barraVolver{display:none;align-items:center;gap:12px;margin-bottom:16px}
+  #barraVolver .tit{font-size:17px;font-weight:650}
+  #vistaDia.resumen > .grid,#vistaDia.resumen > .card.pantalla{display:none}
+  #vistaDia.panel .kpis,#vistaDia.panel #menuDia,#vistaDia.panel .acciones,#vistaDia.panel .pantalla:not(.ver){display:none}
+  #vistaDia.panel > .grid{display:block;margin-top:0}
+  #vistaDia.panel .pantalla.ver{margin-top:0;margin-bottom:18px}
+  #vistaDia.panel #barraVolver{display:flex}
+  /* Paso 1: apertura */
+  .pantalla.ap.ver{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .ap-campo{padding:16px 0;border-top:1px solid var(--border)}
+  .ap-et{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .ap-et b{display:block;font-size:14px} .ap-et small{color:var(--muted);font-size:12.5px}
+  .ap-ico{flex:0 0 36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+  .ap-ico.ef{background:var(--pos-soft);color:var(--pos)}
+  input.ap-in{height:52px;font-size:22px;font-weight:700;letter-spacing:-.3px;padding:0 16px}
+  .ap-nota{font-size:12px;color:var(--muted);margin-top:7px}
+  .ap-caja{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding:14px 16px;border-radius:10px;background:#f8fafc;border:1px solid var(--border)}
+  .ap-caja span{color:var(--text2);font-weight:600} .ap-caja b{font-size:20px;font-variant-numeric:tabular-nums}
+  .mv{display:grid;grid-template-columns:10px 1fr auto 52px;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eef1f5;font-size:13.5px}
+  .mv i{width:10px;height:10px;border-radius:3px} .mv .v{font-weight:650;font-variant-numeric:tabular-nums;text-align:right} .mv .p{color:var(--muted);font-size:12px;text-align:right}
+  .mv.sub{padding:6px 0 6px 20px;font-size:12.5px;color:var(--text2)} .mv.sub .v{font-weight:500}
+  .mv-barra{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#f1f5f9;margin:4px 0 12px} .mv-barra div{height:100%}
+  .mv-tot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 16px;border-radius:10px;background:var(--accent-soft);color:var(--accent-dk)}
+  .mv-tot span{font-weight:600} .mv-tot b{font-size:21px;font-variant-numeric:tabular-nums}
+  @media (max-width:1000px){ .pantalla.ap.ver{grid-template-columns:1fr} }
+  .cargando{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text2);z-index:50;font-size:15px}
+  @media (max-width:900px){ .side{display:none} .contenido,.top{padding-left:16px;padding-right:16px} .grid{grid-template-columns:1fr} }
+  @media print{
+    #vistaDia .pantalla{display:block!important;margin-bottom:18px} #vistaDia > .grid{display:grid!important} #vistaDia .kpis{display:grid!important} #menuDia,#barraVolver{display:none!important}
+    .side,.acciones,.agregar-box,.traer-box,.todo-box,.modal-fondo,.x,.fecha,#vistaHist,#vistaReserva,#vistaCobros,#tablaCupones .btn,details{display:none!important}
+    body{background:#fff} .top{position:static} .card,.kpi{box-shadow:none;break-inside:avoid}
+    input,select{border:0;height:auto;padding:0}
+  }
+/* Caja Diaria MIO en el celular: se agrega al final de los estilos de la Caja de la PC (solo para mirar). */
+[hidden]{display:none!important}
+/* Nada de lo que carga, corrige o borra */
+.todo-box,.traer-box,.agregar-box,.acciones,.x,.ojo,#btnLince,#avisoCerrada,#cbConfig,#tablaCupones .btn,#resMovsDia .btn,#tablaReserva .btn,
+.solo-pc{display:none!important}
+input:disabled,select:disabled,textarea:disabled{background:#f8fafc;color:var(--text);-webkit-text-fill-color:var(--text);opacity:1}
+*{-webkit-tap-highlight-color:transparent}
+.actual{font-size:12.5px;color:var(--text2);margin:0 0 12px}
+.actual.viejo{color:var(--warn);font-weight:600}
+.pie-cel{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+.pie-cel button{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;padding:10px}
+.ojo-cel{height:34px;padding:0 12px;font-size:12.5px;margin-top:8px}
+.instalar{width:100%;border:0;border-radius:10px;background:var(--pos);color:#fff;font:inherit;font-weight:600;padding:12px;margin-bottom:12px}
+.candado{position:fixed;inset:0;background:var(--bg);z-index:60;padding:calc(60px + env(safe-area-inset-top)) 16px 16px;overflow:auto}
+.candado .card{max-width:420px;margin:0 auto}
+.candado h2{margin:0 0 6px;font-size:18px} .candado p{margin:0 0 14px;color:var(--text2)}
+.candado input[type=password]{height:46px;font-size:16px}
+.candado .rec{display:flex;gap:8px;align-items:center;margin:12px 0 16px;font-size:14px}
+.candado .rec input{width:18px;height:18px}
+.candado .btn{width:100%;height:46px}
+.candado .err{color:var(--neg);min-height:20px;margin-top:10px}
+
+@media (max-width:900px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  /* El menú del costado pasa a ser la barra de abajo */
+  .side{display:block;position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+  .side .marca,.side-res,.side-ver{display:none}
+  nav{flex-direction:row;padding:4px;gap:2px}
+  nav button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:8px 2px;font-size:11.5px;text-align:center;justify-content:center}
+  nav button svg.i{width:21px;height:21px}
+  nav button.on{box-shadow:inset 0 3px 0 var(--accent)}
+  .top{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:8px}
+  .top h1{font-size:18px}
+  .top>div:first-child{flex:1 1 100%}
+  .top-der{width:100%;flex-wrap:nowrap;gap:8px}
+  .fecha{flex:1;min-width:0;order:-1} .fecha input{flex:1;min-width:0;width:100%;font-size:15px;height:40px} .fecha button{padding:10px}
+  .estado{white-space:nowrap;padding:5px 9px;font-size:12px}
+  #btnHoy{height:42px;padding:0 13px}
+  #selMes{flex:1} #selMes input{width:100%!important;height:42px;font-size:16px}
+  .contenido{padding:14px 14px 28px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:11px 12px} .kpi .v{font-size:18px;overflow-wrap:anywhere}
+  .card{padding:15px 14px}
+  .grid,.pasos{gap:12px;margin-top:12px}
+  .grid{grid-template-columns:minmax(0,1fr)!important}
+  .pasos{grid-template-columns:minmax(0,1fr)}
+  .paso-t{padding:13px 14px;gap:12px}
+  .paso-t .ss{white-space:normal}
+  .ejes span:nth-child(even){visibility:hidden} .graf,.ejes{gap:2px}
+  .ejes span{min-width:0;white-space:nowrap;display:flex;justify-content:center}
+  #tablaHist{min-width:860px}
+  #tablaHist td:first-child,#tablaHist th:first-child{position:sticky;left:0;background:#fff;box-shadow:1px 0 0 var(--border);white-space:nowrap}
+  #tablaHist td{white-space:nowrap}
+  .lin>span:first-child{min-width:0}
+
+  /* Reserva: cada movimiento como un renglón que entra en la pantalla */
+  #tablaReserva,#tablaReserva tbody,#tablaCobros,#tablaCobros tbody{display:block}
+  #tablaReserva tr:has(th),#tablaCobros tr:has(th){display:none}
+  #tablaReserva tr.clic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:11px 0;border-bottom:1px solid var(--border)}
+  #tablaReserva tr.clic td{border:0;padding:0}
+  #tablaReserva td:nth-child(1){grid-area:1/1;font-weight:600}
+  #tablaReserva td:nth-child(2){grid-area:2/1}
+  #tablaReserva td:nth-child(3){grid-area:3/1;color:var(--text2)}
+  #tablaReserva tr.clic td:nth-child(4),#tablaReserva tr.clic td:nth-child(5){grid-area:1/2;font-weight:700;font-size:15px}
+  #tablaReserva td:nth-child(4):not(:empty)::before{content:"+ "} #tablaReserva td:nth-child(5):not(:empty)::before{content:"− "}
+  #tablaReserva td:nth-child(6){grid-area:2/2;font-size:12.5px} #tablaReserva td:nth-child(6) b{font-weight:500;color:var(--text2)}
+  #tablaReserva td:nth-child(6)::before{content:"saldo ";color:var(--muted)}
+  #tablaReserva td:nth-child(7){display:none}
+  /* Cobros: lo mismo */
+  #tablaCobros tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:10px 0;border-bottom:1px solid var(--border)}
+  #tablaCobros td{border:0;padding:0;background:none!important}
+  #tablaCobros tr:has(td[colspan="10"]){display:block}
+  #tablaCobros tr:has(td[colspan="8"]){background:#f1f5f9;padding:9px 10px;margin:0 -4px;border-radius:8px}
+  #tablaCobros tr:has(td[colspan="8"]) td:nth-child(3){display:none}
+  #tablaCobros td:nth-child(10):not([colspan]),#tablaCobros tr:has(td:nth-child(10)) td:nth-child(1){display:none}
+  #tablaCobros tr:has(td:nth-child(10)) td:nth-child(3){grid-area:1/1}
+  #tablaCobros tr:has(td:nth-child(10)) td:nth-child(9){grid-area:1/2;font-size:15px}
+  #tablaCobros tr:has(td:nth-child(10)) td:nth-child(4){grid-area:2/1}
+  #tablaCobros tr:has(td:nth-child(10)) td:nth-child(6){grid-area:2/2;font-size:12.5px;color:var(--text2)}
+  #tablaCobros tr:has(td:nth-child(10)) td:nth-child(5){grid-area:3/1;color:var(--text2);font-size:12.5px}
+  #tablaCobros tr:has(td:nth-child(10)) td:nth-child(2){grid-area:3/2;text-align:right;font-size:12.5px;color:var(--muted)}
+  #tablaCobros tr:has(td:nth-child(10)) td:nth-child(6)::before{content:"vendido "} #tablaCobros tr:has(td:nth-child(10)) td:nth-child(2)::before{content:"venta "}
+  #tablaCobros tr:has(td:nth-child(10)) td:nth-child(7),#tablaCobros tr:has(td:nth-child(10)) td:nth-child(8){display:none}
+  #tablaCobros tr.cobrado td:nth-child(9)::after{content:" ✓";color:var(--pos)}
+  #tablaCobros tr.tot td:nth-child(n+2):nth-child(-n+4),#tablaCobros tr.tot td:nth-child(6){display:none}
+  #tablaCobros tr.tot td{font-size:15px}
+
+  /* Montos siempre en un renglón y nada fuera de la tarjeta */
+  td.r,.lin .v,.total-box .v,.resultado .v,.ap-caja b,.mv-tot b,.mv .v{white-space:nowrap}
+  .kpi .v{font-size:17px;white-space:nowrap;letter-spacing:-.5px}
+  .top{position:sticky} #estado{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px}
+  #vistaDia.panel #barraVolver{flex-direction:column;align-items:flex-start;gap:8px}
+  .card-h{flex-wrap:wrap}
+  th,td{padding:8px 5px} table{font-size:13px} th{font-size:10px;letter-spacing:.2px}
+  td{overflow-wrap:break-word} #tablaGastos td:nth-child(2){overflow-wrap:anywhere} .badge{white-space:normal}
+  #tablaGastos th:nth-child(4),#tablaGastos td:nth-child(4),#tablaGastos tr.tot td:nth-child(3){display:none}
+  #tablaCupones,#tablaCupones tbody{display:block}
+  #tablaCupones tr:has(th){display:none}
+  #tablaCupones tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:10px 0;border-bottom:1px solid var(--border)}
+  #tablaCupones td{border:0;padding:0}
+  #tablaCupones td:nth-child(1){grid-area:1/1} #tablaCupones td:nth-child(2){grid-area:2/1}
+  #tablaCupones td:nth-child(3){grid-area:2/2;color:var(--text2);text-align:right} #tablaCupones td:nth-child(4){grid-area:1/2;font-weight:700;font-size:15px}
+  #tablaCupones td:nth-child(5){display:none}
+}
+</style>
+</head>
+<body>
+<div class="cargando" id="cargando">Cargando datos…</div>
+<div class="app">
+  <aside class="side">
+    <div class="marca"><div class="logo"><div class="cuad">MIO</div><div><b>Caja Diaria</b><small>Control de efectivo</small></div></div></div>
+    <nav>
+      <button id="tab-dia" class="on" onclick="verTab('dia')"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Caja</button>
+      <button id="tab-hist" onclick="verTab('hist')"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>Mes</button>
+      <button id="tab-reserva" onclick="verTab('reserva')"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V7M12 17v-1.8"/></svg>Reserva</button>
+      <button id="tab-cobros" onclick="verTab('cobros')"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/></svg>Cobros</button>
+    </nav>
+    <div class="side-res"><div class="fila-r"><div class="t">Saldo en reserva</div><button class="ojo" id="btnOjo" onclick="alternarReserva()" title="Mostrar u ocultar el importe de la reserva"></button></div><div class="v num" id="topReserva">$ 0</div></div>
+    <div class="side-ver">Versión 3.15 · 19/12/2026</div>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <div><h1 id="titulo">Caja del día</h1><div class="sub" id="subtitulo"></div></div>
+      <div class="top-der">
+        <span class="estado abierta" id="estado"></span>
+        <div class="fecha" id="selFecha">
+          <button onclick="moverDia(-1)" title="Día anterior"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <input type="date" id="fecha" onchange="cargarDia(this.value)">
+          <button onclick="moverDia(1)" title="Día siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <button class="btn sec" id="btnHoy" onclick="cargarDia(hoy())">Hoy</button>
+        <div id="selMes" style="display:none"><input type="month" id="mesHist" onchange="dibujarHist()" style="width:180px"></div>
+      </div>
+    </div>
+
+    <div class="contenido">
+<button class="instalar" id="instalarCel" hidden>Instalar en el celular</button>
+<p class="actual" id="actual"></p>
+<!-- ================= CAJA DEL DÍA ================= -->
+<div id="vistaDia" class="resumen">
+  <div id="barraVolver"><button class="btn sec" onclick="cerrarPantalla()"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Volver al resumen</button><span class="tit" id="tituloPantalla"></span></div>
+  <div class="aviso" id="avisoCerrada"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+    <span>Esta caja está <b>cerrada</b> y no se puede modificar. Para corregir algo usá <b>Reabrir caja</b> al pie de la pantalla principal.</span></div>
+
+  <div class="kpis">
+    <div class="kpi acc" style="--c:var(--accent)"><div class="t">Venta total del día</div><div class="v" id="kTotal"></div><div class="s" id="kTotalS"></div></div>
+    <div class="kpi acc" style="--c:#64748b"><div class="t">Debería haber en caja</div><div class="v" id="kEsperado"></div><div class="s">según los movimientos</div></div>
+    <div class="kpi acc" style="--c:#64748b"><div class="t">Contado en el arqueo</div><div class="v" id="kContado"></div><div class="s">billetes + monedas</div></div>
+    <div class="kpi acc" id="kDifBox"><div class="t">Diferencia de caja</div><div class="v" id="kDif"></div><div class="s" id="kDifS"></div></div>
+  </div>
+  <div class="todo-box" id="barraTodo">
+    <button class="btn ed" id="btnTodo" onclick="cargarTodo()"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Cargar todo automático</button>
+    <span class="hint">Trae de una sola vez el <b>efectivo de LINCE</b> y las ventas de <b>Mercado Pago</b> y <b>Payway</b> de este día. Lo que ya estaba cargado no se repite.</span>
+  </div>
+  <div class="pasos" id="menuDia"></div>
+
+  <div class="grid">
+    <div class="pantalla ap" data-p="efectivo">
+      <div class="card">
+        <div class="card-h"><div><div class="paso">Paso 1</div><h2>Apertura de caja</h2><p>Con cuánto efectivo empezó el día y cuánto se vendió en efectivo</p></div></div>
+        <div class="ap-campo">
+          <div class="ap-et"><span class="ap-ico"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/></svg></span>
+            <div><b>Saldo inicial</b><small>Efectivo en la caja al abrir</small></div></div>
+          <input class="monto ed ap-in" id="inicial" inputmode="decimal" onchange="setInicial(this.value)">
+          <div class="ap-nota" id="notaInicial"></div>
+        </div>
+        <div class="ap-campo">
+          <div class="ap-et"><span class="ap-ico ef"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg></span>
+            <div><b>Ventas en efectivo</b><small>Total cobrado en billetes durante el día</small></div></div>
+          <input class="monto ed ap-in" id="ventasEfectivo" inputmode="decimal" onchange="setNum('ventasEfectivo',this.value)">
+          <button class="btn ed" id="btnLince" style="background:#10b981;border-color:#10b981;margin-top:8px;width:100%" onclick="cargarEfectivoLince()">Carga de efectivo desde LINCE</button>
+        </div>
+        <div class="ap-caja"><span>Efectivo antes de gastos y retiros</span><b id="apSubtotal"></b></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><div class="paso">Del día</div><h2>Ventas por medio de cobro</h2><p>Las ventas con tarjeta, QR y link se cargan en el paso 3</p></div></div>
+        <div id="apVentas"></div>
+      </div>
+    </div>
+
+    <div class="card pantalla" data-p="gastos">
+      <div class="card-h"><div><div class="paso">Paso 2</div><h2>Gastos, retiros e ingresos de la caja</h2><p>Todo lo que sale del efectivo durante el día, y la plata que traés de la Reserva</p></div></div>
+      <div class="agregar-box">
+        <div class="fila">
+          <div style="flex:1 1 100%"><label>Tipo de movimiento</label>
+            <select id="gTipo" class="ed">
+              <option value="Gasto">Gasto (librería, flete, comida…)</option>
+              <option value="A Reserva">Retiro de caja hacia la Reserva</option>
+              <option value="A Banco">Retiro de caja para depositar en Banco</option>
+              <option value="Retiro Marcelo">Retiro Marcelo</option>
+              <option value="Retiro Ruben">Retiro Rubén</option>
+              <option value="Adelanto">Adelanto de sueldo</option>
+              <option value="Reserva a Caja">INGRESO: traer plata de la Reserva a la Caja</option>
+            </select></div>
+          <div style="flex:2"><label id="gConceptoLbl">Detalle</label><input id="gConcepto" class="ed" placeholder="Ej: Flete, librería…"></div>
+          <div><label>Monto</label><input id="gMonto" class="monto ed" inputmode="decimal" placeholder="$ 0"></div>
+          <button class="btn ed" onclick="agregarGasto()">Agregar</button>
+        </div>
+      </div>
+      <table style="margin-top:10px"><tbody id="tablaGastos"></tbody></table>
+    </div>
+  </div>
+
+  <div class="card pantalla" data-p="tarjetas">
+    <div class="card-h"><div><div class="paso">Paso 3</div><h2>Ventas con tarjeta</h2><p>Cargá cada cupón o directamente el total del cierre de lote de cada tarjeta</p></div></div>
+    <div class="traer-box" id="boxTraer">
+      <button class="btn ed" style="background:var(--mp);border-color:var(--mp)" onclick="traerVentas('MP')">Traer ventas de Mercado Pago</button>
+      <button class="btn ed" style="background:var(--pw);border-color:var(--pw)" onclick="traerVentas('PW')">Traer ventas de Payway</button>
+      <span class="hint" style="margin:0">Traen solas las ventas de este día; antes de cargarlas las revisás.</span>
+      <button class="lnk ed" onclick="abrirClaveMP()">Clave de Mercado Pago</button>
+    </div>
+    <div class="agregar-box">
+      <div class="fila">
+        <div style="flex:0 0 auto"><label>Terminal</label>
+          <div class="seg"><button id="maqMP" class="on ed" onclick="elegirMaq('MP')"><span class="p" style="background:var(--mp)"></span>Mercado Pago</button>
+          <button id="maqPW" class="ed" onclick="elegirMaq('PW')"><span class="p" style="background:var(--pw)"></span>Payway</button></div></div>
+        <div id="boxCanal"><label>Cobrado con</label><select id="tCanal" class="ed" onchange="llenarFormas()">
+          <option value="">Point (posnet)</option><option value="QR">Código QR</option><option value="Link">Link de pago</option></select></div>
+        <div><label>Tarjeta</label><select id="tTarjeta" class="ed"></select></div>
+        <div><label>Forma de pago</label><select id="tForma" class="ed"></select></div>
+        <div><label>Monto</label><input id="tMonto" class="monto ed" inputmode="decimal" placeholder="$ 0" onkeydown="if(event.key==='Enter')agregarTarjeta()"></div>
+        <button class="btn ed" id="btnTarjeta" onclick="agregarTarjeta()">Agregar</button>
+        <button class="btn sec ed" id="btnCancelarTarjeta" onclick="cancelarEdicionTarjeta()" style="display:none">Cancelar</button>
+      </div>
+      <div class="hint" id="avisoEditTarjeta" style="display:none;color:var(--warn);font-weight:600">Estás corrigiendo un cupón: cambiá lo que haga falta y tocá “Guardar cambio”.</div>
+    </div>
+    <div class="grid" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+      <div><div style="margin-bottom:8px"><span class="badge b-mp">Mercado Pago</span></div><table><tbody id="resMP"></tbody></table></div>
+      <div><div style="margin-bottom:8px"><span class="badge b-pw">Payway</span></div><table><tbody id="resPW"></tbody></table></div>
+    </div>
+    <div style="margin-top:16px;font-weight:600;font-size:13.5px">Cupones cargados <span class="pct solo-pc">para corregir uno tocá “Corregir” · si la caja está cerrada, primero tocá “Reabrir caja” en la pantalla principal</span></div>
+    <table style="margin-top:6px"><tbody id="tablaCupones"></tbody></table>
+  </div>
+
+  <div class="grid">
+    <div class="card pantalla" data-p="arqueo">
+      <div class="card-h"><div><div class="paso">Paso 4</div><h2>Arqueo de caja</h2><p>Contá cuántos billetes hay de cada valor</p></div></div>
+      <table class="billetes"><thead><tr><th>Billete</th><th>Cantidad</th><th class="r">Subtotal</th></tr></thead>
+        <tbody id="tablaBilletes"></tbody></table>
+      <label>Monedas (monto total)</label>
+      <input class="monto ed" id="monedas" inputmode="decimal" onchange="setNum('monedas',this.value)">
+      <div class="total-box"><span class="t">Total contado</span><span class="v" id="contado">$ 0</span></div>
+    </div>
+
+    <div class="card pantalla" data-p="cierre">
+      <div class="card-h"><div><div class="paso">Paso 5</div><h2>Resultado y cierre</h2></div></div>
+      <div id="lineasResultado"></div>
+      <div id="rDif" class="resultado"></div>
+      <label>Retiro al cerrar (después de contar)</label>
+      <div class="fila">
+        <div><input class="monto ed" id="retiroCierre" inputmode="decimal" onchange="setNum('retiroCierre',this.value)"></div>
+        <div><select id="retiroDestino" class="ed" onchange="setTxt('retiroDestino',this.value);dibujar()">
+          <option value="Reserva">Va a la Reserva</option>
+          <option value="Banco">Se deposita en Banco</option>
+          <option value="Marcelo">Retiro Marcelo</option>
+          <option value="Ruben">Retiro Rubén</option>
+        </select></div>
+      </div>
+      <div class="total-box"><span class="t">Queda en caja para mañana</span><span class="v" id="rQueda"></span></div>
+      <label>Observaciones</label>
+      <input id="notas" class="ed" oninput="setTxt('notas',this.value)" placeholder="Ej: faltante por vuelto mal dado…">
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card reserva pantalla" data-p="reserva">
+      <div class="card-h"><div><h2>Reserva</h2><p>Plata guardada fuera de la caja</p></div></div>
+      <div class="lin"><span>Saldo al empezar el día</span><span class="v" id="resAntes"></span></div>
+      <div id="resMovsDia"></div>
+      <div class="lin fuerte"><span>Saldo actual</span><span class="v" id="resAhora" style="color:var(--res)"></span></div>
+      <div class="agregar-box" style="margin-top:12px">
+        <div class="fila">
+          <div style="flex:1 1 100%"><label>Mover dinero de la reserva</label>
+            <select id="rTipo" class="ed">
+              <option value="Reserva a Banco">Sacar de la Reserva para depositar en Banco</option>
+              <option value="Reserva a Caja">Sacar de la Reserva y poner en la Caja</option>
+              <option value="Ingreso Reserva">Agregar dinero a la Reserva (saldo inicial u otro origen)</option>
+            </select></div>
+          <div style="flex:2"><label>Detalle</label><input id="rConcepto" class="ed" placeholder="Ej: Depósito Banco Nación"></div>
+          <div><label>Monto</label><input id="rMonto" class="monto ed" inputmode="decimal" placeholder="$ 0" onkeydown="if(event.key==='Enter')agregarReserva()"></div>
+          <button class="btn res ed" onclick="agregarReserva()">Agregar</button>
+        </div>
+      </div>
+      <div class="hint">Lo que pasás de la caja a la reserva (paso 2 o retiro al cerrar) se suma automáticamente.</div>
+    </div>
+
+    <div class="card pantalla" data-p="cierre">
+      <div class="card-h"><div><h2>Venta total del día</h2><p>Por medio de pago</p></div></div>
+      <div id="ventaDia"></div>
+    </div>
+  </div>
+
+  <div class="acciones">
+    <button class="btn" id="btnCerrar" onclick="cerrarCaja()"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Cerrar caja del día</button>
+    <button class="btn sec" id="btnReabrir" onclick="reabrirCaja()" style="display:none">Reabrir caja</button>
+    <button class="btn sec" onclick="window.print()"><svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z"/></svg>Imprimir</button>
+    <span class="esp"></span>
+    <button class="btn peligro" onclick="borrarDia()">Borrar este día</button>
+  </div>
+</div>
+
+<!-- ================= RESUMEN MENSUAL ================= -->
+<div id="vistaHist" style="display:none">
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="card-h"><div><h2>Ventas por día</h2><p>Hacé clic en una barra para abrir ese día</p></div>
+      <button class="btn sec solo-pc" onclick="exportarExcel()"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Exportar a Excel</button></div>
+    <div id="grafico"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="card-h"><div><h2>Ventas por medio de pago</h2></div></div><div id="mesVentas"></div></div>
+    <div class="card"><div class="card-h"><div><h2>Gastos del mes</h2><p>Agrupados por detalle</p></div></div><div id="mesGastos"></div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="card-h"><div><h2>Movimientos de dinero</h2><p>Reserva, banco y retiros</p></div></div><div id="mesMovs"></div></div>
+    <div class="card"><div class="card-h"><div><h2>Arqueos del mes</h2><p>Faltantes y sobrantes de caja</p></div></div><div id="mesArqueos"></div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="card-h"><div><h2><span class="badge b-mp">Mercado Pago</span></h2></div></div><table><tbody id="mesMP"></tbody></table></div>
+    <div class="card"><div class="card-h"><div><h2><span class="badge b-pw">Payway</span></h2></div></div><table><tbody id="mesPW"></tbody></table></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="card-h"><div><h2>Detalle día por día</h2><p>Hacé clic en un día para abrirlo</p></div></div>
+    <div style="overflow-x:auto"><table id="tablaHist"></table></div>
+  </div>
+
+  <div class="card solo-pc" style="margin-top:18px">
+    <div class="card-h"><div><h2>Copia de seguridad</h2><p id="txtCopia">Guardá una copia de todos los datos o recuperá una copia anterior</p></div></div>
+    <div class="fila" style="gap:10px">
+      <button class="btn sec" onclick="bajarCopia()">Guardar copia…</button>
+      <button class="btn sec" onclick="document.getElementById('archCopia').click()">Cargar copia…</button>
+      <input type="file" id="archCopia" accept=".json" style="display:none" onchange="cargarCopia(this.files[0])">
+    </div>
+  </div>
+</div>
+
+<!-- ================= RESERVA ================= -->
+<div id="vistaReserva" style="display:none">
+  <div class="kpis">
+    <div class="kpi acc" style="--c:var(--res)"><div class="t">Saldo actual</div><div class="v" id="rvSaldo" style="color:var(--res)"></div><button class="btn sec ojo-cel" id="ojoCel" onclick="alternarReserva()"></button></div>
+    <div class="kpi acc" style="--c:var(--pos)"><div class="t">Total ingresado</div><div class="v" id="rvEntro"></div></div>
+    <div class="kpi acc" style="--c:var(--bank)"><div class="t">Depositado en Banco</div><div class="v" id="rvBanco"></div></div>
+    <div class="kpi acc" style="--c:#64748b"><div class="t">Devuelto a la Caja</div><div class="v" id="rvCaja"></div></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <div class="card-h"><div><h2>Movimientos de la reserva</h2><p>Tocá un movimiento para abrir ese día</p></div></div>
+    <div style="overflow-x:auto"><table id="tablaReserva"></table></div>
+  </div>
+</div>
+<!-- ================= COBROS DE TARJETAS ================= -->
+<div id="vistaCobros" style="display:none">
+  <div class="kpis">
+    <div class="kpi acc" style="--c:var(--accent)"><div class="t">Falta cobrar</div><div class="v" id="cbPend"></div><div class="s" id="cbPendS"></div></div>
+    <div class="kpi acc" style="--c:var(--pos)"><div class="t">Se cobra hoy</div><div class="v" id="cbHoy"></div><div class="s" id="cbHoyS"></div></div>
+    <div class="kpi acc" style="--c:var(--mp)"><div class="t">Próximos 7 días</div><div class="v" id="cbSemana"></div><div class="s">sin contar hoy</div></div>
+    <div class="kpi acc" style="--c:var(--neg)"><div class="t">Comisiones y retenciones</div><div class="v" id="cbCom"></div><div class="s">de lo que falta cobrar</div></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <div class="card-h"><div><h2>Cuándo y cuánto voy a cobrar</h2><p>Cada cupón cargado en Caja del día, ordenado por fecha de cobro.</p></div>
+      <div class="seg"><button id="cbVerPend" class="on" onclick="cobrosVer(false)">Pendientes</button><button id="cbVerTodos" onclick="cobrosVer(true)">Todos</button></div></div>
+    <div class="traer-box" id="boxTildarMP">
+      <button class="btn" style="background:var(--mp);border-color:var(--mp)" onclick="tildarCobrados('MP')">Tildar lo cobrado de Mercado Pago</button>
+      <button class="btn" style="background:var(--pw);border-color:var(--pw)" onclick="tildarCobrados('PW')">Tildar lo cobrado de Payway</button>
+      <span class="hint" style="margin:0">Les preguntan a Mercado Pago y a Payway qué ventas ya te pagaron y las tildan solas.</span>
+    </div>
+    <div style="overflow-x:auto"><table id="tablaCobros"></table></div>
+    <div class="hint">Las fechas y comisiones son una <b>estimación</b> según los plazos cargados en la PC. Ya descuenta la retención de Ingresos Brutos (4% en Mercado Pago y en Payway).</div>
+  </div>
+  <details class="card" style="margin-top:18px" id="cbConfig">
+    <summary style="margin:0;font-weight:600;color:var(--text)">Plazos y comisiones de cada terminal (tocá para cambiar)</summary>
+    <p class="hint" style="margin-top:10px">Poné los plazos y comisiones que tenés en tu cuenta de Mercado Pago y de Payway. La comisión va en %, <b>con IVA incluido</b>. Días hábiles = no cuenta sábados, domingos ni feriados.</p>
+    <div class="grid" id="cbPlazos"></div>
+    <div style="margin-top:14px"><button class="btn sec" onclick="plazosPorDefecto()">Volver a los valores iniciales</button></div>
+  </details>
+</div>
+<div class="pie-cel">Solo para mirar · los datos se cargan en la PC · celular v1.0<br><button id="salirCel">Olvidar la contraseña en este celular</button></div>
+    </div>
+  </div>
+</div>
+<div class="candado" id="candado" hidden><div class="card"><h2>Ingresá la contraseña</h2><p>Es la misma de la página de Cheques (archivo <b>cheques-celular-CONTRASEÑA.txt</b>, en Descargas de la PC).</p><form id="formClave"><input type="password" id="claveCel" autocomplete="current-password" placeholder="Contraseña"><label class="rec"><input type="checkbox" id="recordarCel" checked> Recordarla en este celular</label><button class="btn">Entrar</button><div class="err" id="errClave"></div></form></div></div>
+<div class="modal-fondo" id="modal" style="display:none"></div>
+
+<script>
+const CLAVE = 'cajaDiariaMIO';
+// Abierto desde el programa (.exe): la dirección trae la clave del servidor interno (?t=...)
+const PARAMS = new URLSearchParams(location.search);
+const CLAVE_APP = PARAMS.get('t');
+const ES_APP = !!CLAVE_APP;
+const BASE_API = PARAMS.get('p') ? 'http://127.0.0.1:' + PARAMS.get('p') : '';   // servidor interno del programa
+let datosCargados = !ES_APP;   // en el programa no se guarda nada hasta haber leído bien los datos
+function api(ruta, cuerpo) {
+  const url = BASE_API + '/api/' + ruta + (ruta.includes('?') ? '&' : '?') + 't=' + encodeURIComponent(CLAVE_APP);
+  return fetch(url, cuerpo === undefined ? {} : { method: 'POST', body: cuerpo }).then(async r => {
+    const txt = await r.text();
+    if (!r.ok) throw new Error(txt || ('error ' + r.status));
+    return txt;
+  });
+}
+const BILLETES = [20000, 10000, 2000, 1000, 500, 200, 100, 50, 20, 10];
+const TARJETAS = ['Visa', 'Mastercard', 'American Express', 'Cabal', 'Naranja', 'Maestro', 'Visa Débito', 'Mastercard Débito', 'Cabal Débito', 'Otra'];
+const FORMAS = ['Débito', '1 pago', '2 cuotas', '3 cuotas', '4 cuotas', '6 cuotas', '9 cuotas', '12 cuotas', '18 cuotas'];
+const MAQ = { MP: 'Mercado Pago', PW: 'Payway' };
+// Mercado Pago cobra distinto según cómo se cobró: Point (sin canal), código QR o link de pago
+const CANAL = { QR: 'QR', Link: 'Link de pago' };
+const FORMAS_DINERO = ['Dinero en cuenta', ...FORMAS];   // QR y link también aceptan dinero de la cuenta MP
+const PLAZO_NOMBRE = { MP: 'Mercado Pago · Point', MPQR: 'Mercado Pago · QR', MPLink: 'Mercado Pago · Link de pago', PW: 'Payway' };
+function claveCanal(t) { return t.maq === 'MP' && t.canal ? 'MP' + t.canal : t.maq; }
+function nombreMaq(t) { return MAQ[t.maq] + (t.maq === 'MP' && t.canal ? ' ' + CANAL[t.canal] : ''); }
+function formasDe(k) { return k === 'MPQR' || k === 'MPLink' ? FORMAS_DINERO : FORMAS; }
+// Cada movimiento: cómo afecta a la caja, a la reserva y al banco
+const TIPOS = {
+  'Gasto':           { caja: -1, res: 0,  b: 'b-gasto', txt: 'Gasto' },
+  'A Reserva':       { caja: -1, res: 1,  b: 'b-res',   txt: 'Caja → Reserva' },
+  'A Banco':         { caja: -1, res: 0,  b: 'b-bank',  txt: 'Caja → Banco' },
+  'Retiro Marcelo':  { caja: -1, res: 0,  b: 'b-own',   txt: 'Retiro Marcelo' },
+  'Retiro Ruben':    { caja: -1, res: 0,  b: 'b-own',   txt: 'Retiro Rubén' },
+  'Adelanto':        { caja: -1, res: 0,  b: 'b-adel',  txt: 'Adelanto de sueldo' },
+  'Retiro':          { caja: -1, res: 0,  b: 'b-own',   txt: 'Retiro dueño' },
+  'Reserva a Caja':  { caja: 1,  res: -1, b: 'b-in',    txt: 'Reserva → Caja' },
+  'Reserva a Banco': { caja: 0,  res: -1, b: 'b-bank',  txt: 'Reserva → Banco' },
+  'Ingreso Reserva': { caja: 0,  res: 1,  b: 'b-res',   txt: 'Ingreso a Reserva' },
+};
+const DESTINO_CIERRE = { Reserva: 'A Reserva', Banco: 'A Banco', Marcelo: 'Retiro Marcelo', Ruben: 'Retiro Ruben', 'Dueño': 'Retiro' };
+// Cómo se muestra cada salida de caja en el resultado del día
+const SALIDAS = [['Gasto', 'Gastos'], ['A Reserva', 'Pasado a la Reserva'], ['A Banco', 'Depositado en Banco'], ['Retiro Marcelo', 'Retiro Marcelo'],
+  ['Retiro Ruben', 'Retiro Rubén'], ['Adelanto', 'Adelantos de sueldo'], ['Retiro', 'Retiros del dueño']];
+const ICO_EDIT = '<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>';
+const ICO_X = '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+let datos = { dias: {} };
+let fechaActual = hoy();
+let maqElegida = 'MP';
+let tabActual = 'dia';
+
+// ---------- Guardado: en el programa va a un archivo; en el navegador, al navegador ----------
+// En el programa los guardados van de a uno: si llega otro mientras se guarda, después se guarda la última versión
+let guardando = false, guardarDeNuevo = false;
+function guardar() {
+  if (ES_APP) {
+    if (!datosCargados) return;
+    if (guardando) { guardarDeNuevo = true; return; }
+    guardando = true;
+    api('guardar', JSON.stringify(datos)).then(r => {
+      if (r !== 'ok') alert('No se pudo guardar: ' + r);
+    }).catch(e => alert('No se pudo guardar: ' + e)).finally(() => {
+      guardando = false;
+      if (guardarDeNuevo) { guardarDeNuevo = false; guardar(); }
+    });
+  } else {
+    try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { alert('No se pudo guardar: ' + e.message); }
+  }
+}
+async function leerDatos() {
+  try {
+    const txt = ES_APP ? await api('leer') : localStorage.getItem(CLAVE);
+    const d = txt ? JSON.parse(txt) : null;
+    if (ES_APP && txt && !(d && d.dias)) throw new Error('el archivo de datos no tiene el formato esperado');
+    datosCargados = true;
+    return d && d.dias ? d : { dias: {} };
+  } catch (e) {
+    alert('No se pudieron leer los datos de la caja (' + e.message + ').\n\nPara proteger sus datos, NO se va a guardar nada. Cierre el programa y vuelva a abrirlo.');
+    return { dias: {} };
+  }
+}
+// Guarda un archivo: en el programa va a Documentos > Caja Diaria MIO > Exportados (y abre la carpeta); en el navegador lo descarga
+async function guardarArchivo(nombre, base64) {
+  if (ES_APP) {
+    try {
+      const r = await api('archivo', JSON.stringify({ nombre, base64 }));
+      alert('Guardado en:\n' + r);
+      api('abrir_exportados');
+    } catch (e) { alert('No se pudo guardar el archivo: ' + e.message); }
+  } else {
+    const a = document.createElement('a');
+    a.href = 'data:application/octet-stream;base64,' + base64; a.download = nombre; a.click();
+  }
+}
+
+function hoy() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// Ocultar el saldo de la reserva (se guarda la elección)
+function reservaOculta() { return !!(datos.ajustes && datos.ajustes.ocultarReserva); }
+function fmtR(n) { return reservaOculta() ? '$ ••••••' : fmt(n); }
+function alternarReserva() { datos.ajustes = { ...(datos.ajustes || {}), ocultarReserva: !reservaOculta() }; guardar(); dibujar(); }
+const OJO = '<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OJO_NO = '<svg class="i" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6A17.4 17.4 0 002 12s3.6 7 10 7a10 10 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+
+// Mientras se escribe un importe: agrega "$" y los puntos de miles (la coma es para decimales)
+function formatearImporte(el) {
+  const v = el.value, pos = el.selectionStart || 0;
+  const antes = v.slice(0, pos).replace(/[^\d,]/g, '').length;   // dígitos/coma antes del cursor
+  const limpio = v.replace(/[^\d,]/g, '');
+  if (!limpio) { el.value = ''; return; }
+  const i = limpio.indexOf(',');
+  const ent = (i < 0 ? limpio : limpio.slice(0, i)).replace(/^0+(?=\d)/, '');
+  const dec = i < 0 ? null : limpio.slice(i + 1).replace(/,/g, '').slice(0, 2);
+  const nuevo = '$ ' + (ent || '0').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec !== null ? ',' + dec : '');
+  el.value = nuevo;
+  let c = 0, p = 2;
+  while (p < nuevo.length && c < antes) { if (/[\d,]/.test(nuevo[p])) c++; p++; }
+  el.setSelectionRange(p, p);
+}
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input.monto')) formatearImporte(e.target); });
+
+function fmt(n) { return '$ ' + (Math.round((n || 0) * 100) / 100).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function fechaCorta(f) { const [a, m, d] = f.split('-'); return d + '/' + m + '/' + a; }
+function fechaLarga(f) { const t = new Date(f + 'T12:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+function diaSemana(f) { return ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][new Date(f + 'T12:00').getDay()]; }
+function nombreMes(m) { const [a, mm] = m.split('-'); return ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][mm - 1] + ' ' + a; }
+function aNum(t) {
+  // Acepta "12.345,50", "12345.5", "$ 12.345"
+  t = String(t || '').replace(/[$\s]/g, '');
+  if (!t) return 0;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const n = parseFloat(t);
+  return isNaN(n) ? 0 : n;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function badge(tipo) { return `<span class="badge ${TIPOS[tipo].b}">${TIPOS[tipo].txt}</span>`; }
+
+function nuevoDia() { return { inicial: null, ventasEfectivo: 0, gastos: [], tarjetas: [], billetes: {}, monedas: 0, retiroCierre: 0, retiroDestino: 'Reserva', notas: '', cerrada: false }; }
+function dia(f = fechaActual) { return datos.dias[f]; }
+function diaParaEditar() { if (!datos.dias[fechaActual]) datos.dias[fechaActual] = nuevoDia(); return datos.dias[fechaActual]; }
+function diaAnterior(f) { const prev = Object.keys(datos.dias).filter(k => k < f).sort(); return prev.length ? prev[prev.length - 1] : null; }
+
+// Todos los movimientos del día, incluido el retiro al cerrar como un movimiento más
+function movimientos(f) {
+  const d = datos.dias[f]; if (!d) return [];
+  const lista = d.gastos.map(g => ({ ...g, fecha: f }));
+  if (d.retiroCierre) lista.push({ id: 'cierre', fecha: f, tipo: DESTINO_CIERRE[d.retiroDestino || 'Dueño'], concepto: 'Retiro al cerrar la caja', monto: d.retiroCierre, cierre: true });
+  return lista;
+}
+function suma(lista, filtro) { return lista.filter(filtro).reduce((s, x) => s + x.monto, 0); }
+
+// Saldo de la reserva hasta el final del día f (incluido) o hasta antes del día f
+function saldoReserva(f, incluirDia = true) {
+  return Object.keys(datos.dias).filter(k => incluirDia ? k <= f : k < f)
+    .reduce((s, k) => s + movimientos(k).reduce((t, m) => t + TIPOS[m.tipo].res * m.monto, 0), 0);
+}
+
+function calcular(f) {
+  const d = datos.dias[f] || nuevoDia();
+  let inicial = d.inicial, inicialAuto = false, desde = null;
+  if (inicial === null || inicial === undefined) {
+    desde = diaAnterior(f);
+    inicial = desde ? calcular(desde).queda : 0;
+    inicialAuto = !!desde;
+  }
+  const g = d.gastos;
+  const gastos = suma(g, x => x.tipo === 'Gasto');
+  const aReserva = suma(g, x => x.tipo === 'A Reserva');
+  const aBanco = suma(g, x => x.tipo === 'A Banco');
+  const porTipo = t => suma(g, x => x.tipo === t);
+  const retMarcelo = porTipo('Retiro Marcelo'), retRuben = porTipo('Retiro Ruben'), adelantos = porTipo('Adelanto');
+  const retiros = porTipo('Retiro');
+  const deReserva = porTipo('Reserva a Caja');
+  const salidas = suma(g, x => TIPOS[x.tipo].caja < 0);
+  const esperado = inicial + d.ventasEfectivo + deReserva - salidas;
+  const contado = BILLETES.reduce((s, b) => s + b * (d.billetes[b] || 0), 0) + (d.monedas || 0);
+  // Solo hay arqueo si se contó plata: cerrar sin contar NO es "contar cero" (antes marcaba todo como faltante)
+  const hayArqueo = contado > 0;
+  const mp = d.tarjetas.filter(t => t.maq === 'MP').reduce((s, t) => s + t.monto, 0);
+  const pw = d.tarjetas.filter(t => t.maq === 'PW').reduce((s, t) => s + t.monto, 0);
+  return {
+    inicial, inicialAuto, desde, gastos, aReserva, aBanco, retiros, retMarcelo, retRuben, adelantos, salidas, porTipo, deReserva, esperado, contado, hayArqueo,
+    dif: contado - esperado,
+    queda: (hayArqueo ? contado : esperado) - (d.retiroCierre || 0),
+    mp, pw, total: d.ventasEfectivo + mp + pw
+  };
+}
+
+function setNum(campo, v) { const d = diaParaEditar(); d[campo] = aNum(v); guardar(); dibujar(); }
+// Saldo inicial: si se borra, vuelve a tomarse solo de lo que quedó el día anterior
+function setInicial(v) { const d = diaParaEditar(); d.inicial = String(v || '').replace(/[$\s]/g, '') === '' ? null : aNum(v); guardar(); dibujar(); }
+function setTxt(campo, v) { const d = diaParaEditar(); d[campo] = v; guardar(); }
+
+function agregarGasto() {
+  const monto = aNum(document.getElementById('gMonto').value);
+  const tipo = document.getElementById('gTipo').value;
+  const concepto = document.getElementById('gConcepto').value.trim();
+  if (!monto) { alert('Ingresá el monto.'); return; }
+  if (tipo === 'Adelanto' && !concepto) { alert('Escribí el nombre del empleado que recibe el adelanto.'); document.getElementById('gConcepto').focus(); return; }
+  if (TIPOS[tipo].res < 0) {
+    const hay = saldoReserva(fechaActual);
+    if (monto > hay && !confirm((reservaOculta() ? 'En la reserva no hay suficiente para sacar ' + fmt(monto) : 'En la reserva hay ' + fmt(hay) + ' y querés sacar ' + fmt(monto)) + '. La reserva quedaría en negativo. ¿Continuar?')) return;
+  }
+  diaParaEditar().gastos.push({ id: Date.now(), tipo, concepto: concepto || TIPOS[tipo].txt, monto });
+  document.getElementById('gMonto').value = ''; document.getElementById('gConcepto').value = '';
+  guardar(); dibujar(); document.getElementById('gConcepto').focus();
+}
+function agregarReserva() {
+  const monto = aNum(document.getElementById('rMonto').value);
+  const tipo = document.getElementById('rTipo').value;
+  const concepto = document.getElementById('rConcepto').value.trim();
+  if (!monto) { alert('Ingresá el monto.'); return; }
+  if (TIPOS[tipo].res < 0) {
+    const hay = saldoReserva(fechaActual);
+    if (monto > hay && !confirm((reservaOculta() ? 'En la reserva no hay suficiente para sacar ' + fmt(monto) : 'En la reserva hay ' + fmt(hay) + ' y querés sacar ' + fmt(monto)) + '. La reserva quedaría en negativo. ¿Continuar?')) return;
+  }
+  diaParaEditar().gastos.push({ id: Date.now(), tipo, concepto: concepto || TIPOS[tipo].txt, monto });
+  document.getElementById('rMonto').value = ''; document.getElementById('rConcepto').value = '';
+  guardar(); dibujar();
+}
+function borrarMov(id) { const d = dia(); d.gastos = d.gastos.filter(g => g.id !== id); guardar(); dibujar(); }
+// Anular un movimiento de la Reserva (de cualquier día). Queda anotado en datos.anulados.
+function anularMovRes(f, id) {
+  const d = datos.dias[f]; if (!d) return;
+  const m = d.gastos.find(g => g.id === id); if (!m) return;
+  if (TIPOS[m.tipo].caja !== 0 && d.cerrada) {
+    alert('Este movimiento también cambia el efectivo de la caja del ' + fechaCorta(f) + ', que está cerrada.\n\nPrimero abrí ese día y tocá "Reabrir caja"; después anulalo.');
+    return;
+  }
+  if (!confirm('¿Anular este movimiento de la Reserva?\n\n' + fechaCorta(f) + ' · ' + TIPOS[m.tipo].txt + '\n' + m.concepto + ' · ' + fmt(m.monto) +
+    '\n\nLa reserva va a ' + (TIPOS[m.tipo].res > 0 ? 'bajar ' : 'subir ') + fmt(m.monto) + '.')) return;
+  d.gastos = d.gastos.filter(g => g.id !== id);
+  (datos.anulados = datos.anulados || []).push({ ...m, fecha: f, anuladoEl: new Date().toLocaleString('es-AR') });
+  guardar(); dibujar();
+}
+
+function elegirMaq(m) {
+  maqElegida = m;
+  document.getElementById('maqMP').classList.toggle('on', m === 'MP');
+  document.getElementById('maqPW').classList.toggle('on', m === 'PW');
+  document.getElementById('boxCanal').style.display = m === 'MP' ? '' : 'none';
+  llenarFormas();
+}
+// Arma la lista de formas de pago según la terminal y el canal (conserva la elegida si sigue existiendo)
+function llenarFormas() {
+  const sel = document.getElementById('tForma'), antes = sel.value || '1 pago';
+  const canal = maqElegida === 'MP' ? document.getElementById('tCanal').value : '';
+  const formas = formasDe(claveCanal({ maq: maqElegida, canal }));
+  sel.innerHTML = formas.map(f => `<option>${f}</option>`).join('');
+  sel.value = formas.includes(antes) ? antes : '1 pago';
+}
+let tarjetaEditando = null;   // id del cupón que se está corrigiendo
+function agregarTarjeta() {
+  const monto = aNum(document.getElementById('tMonto').value);
+  if (!monto) { alert('Ingresá el monto de la venta con tarjeta.'); return; }
+  const nuevo = { maq: maqElegida, tarjeta: document.getElementById('tTarjeta').value, forma: document.getElementById('tForma').value, monto };
+  const canal = maqElegida === 'MP' ? document.getElementById('tCanal').value : '';
+  if (canal) nuevo.canal = canal;   // Point no lleva canal (así quedan iguales los cupones viejos)
+  const t = tarjetaEditando && dia() && dia().tarjetas.find(x => x.id === tarjetaEditando);
+  if (t) { Object.assign(t, nuevo); if (!canal) delete t.canal; }   // corrige el mismo cupón (conserva su id y si ya figura como cobrado)
+  else diaParaEditar().tarjetas.push({ id: Date.now(), ...nuevo });
+  cancelarEdicionTarjeta();
+  guardar(); dibujar(); document.getElementById('tMonto').focus();
+}
+function editarTarjeta(id) {
+  const t = dia().tarjetas.find(x => x.id === id);
+  if (!t) return;
+  tarjetaEditando = id;
+  document.getElementById('tCanal').value = t.canal || '';
+  elegirMaq(t.maq);
+  document.getElementById('tTarjeta').value = t.tarjeta;
+  document.getElementById('tForma').value = t.forma;
+  document.getElementById('tMonto').value = fmt(t.monto);
+  document.getElementById('btnTarjeta').textContent = 'Guardar cambio';
+  document.getElementById('btnCancelarTarjeta').style.display = '';
+  document.getElementById('avisoEditTarjeta').style.display = '';
+  dibujar();
+  const m = document.getElementById('tMonto'); m.scrollIntoView({ block: 'center' }); m.focus(); m.select();
+}
+function cancelarEdicionTarjeta() {
+  tarjetaEditando = null;
+  document.getElementById('tMonto').value = '';
+  document.getElementById('btnTarjeta').textContent = 'Agregar';
+  document.getElementById('btnCancelarTarjeta').style.display = 'none';
+  document.getElementById('avisoEditTarjeta').style.display = 'none';
+  if (dia()) dibujar();
+}
+function borrarTarjeta(id) { if (id === tarjetaEditando) cancelarEdicionTarjeta(); const d = dia(); d.tarjetas = d.tarjetas.filter(t => t.id !== id); guardar(); dibujar(); }
+
+// ---------- Ventas en efectivo desde LINCE (el programa lee la facturación de la PC de LINCE) ----------
+async function cargarEfectivoLince() {
+  if (!ES_APP) { alert('Esto funciona solo en el programa Caja Diaria MIO.'); return; }
+  abrirModal(`<h2>LINCE · ${fechaCorta(fechaActual)}</h2><p class="hint" style="font-size:14px">Leyendo las ventas del día en la PC de LINCE…</p>`);
+  let r;
+  try { r = JSON.parse(await api('lince_efectivo?fecha=' + fechaActual)); }
+  catch (e) { abrirModal(`<h2>LINCE</h2><p style="color:var(--neg)">${esc(e.message)}</p><div class="pie"><button class="btn" onclick="cerrarModal()">Cerrar</button></div>`); return; }
+  const actual = (dia() || nuevoDia()).ventasEfectivo || 0;
+  const lin2 = (t, v, b) => `<div class="lin${b ? ' fuerte' : ''}"><span>${t}</span><span class="v">${v}</span></div>`;
+  abrirModal(`<h2>LINCE · ${fechaCorta(fechaActual)}</h2>
+    ${r.tickets ? `<p class="hint" style="font-size:13.5px">${r.tickets} ${r.tickets === 1 ? 'ticket' : 'tickets'}${r.ultima ? ' · último a las ' + r.ultima : ''}${r.anulados ? ' · ' + r.anulados + ' anulados (no se cuentan)' : ''}</p>` : ''}
+    ${lin2('Ventas en efectivo según LINCE', fmt(r.efectivo), true)}
+    ${lin2('Con tarjeta según LINCE (para comparar)', fmt(r.tarjeta))}
+    ${r.otros ? lin2('Otros medios (dólares, cheques, cuenta corriente)', fmt(r.otros)) : ''}
+    ${actual ? lin2('Cargado ahora en la caja', fmt(actual)) : ''}
+    ${!r.tickets ? '<p style="font-size:14px;color:var(--warn)">LINCE no tiene ventas en este día.</p>' : ''}
+    ${actual && Math.abs(actual - r.efectivo) >= 1 ? `<p style="font-size:14px;color:var(--warn)">Ojo: es distinto de lo que está cargado (diferencia ${fmt(Math.abs(actual - r.efectivo))}). Si cargás, se reemplaza.</p>` : ''}
+    <div class="pie"><button class="btn sec" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn" style="background:#10b981;border-color:#10b981" onclick="usarEfectivoLince(${r.efectivo})">Cargar ${fmt(r.efectivo)}</button></div>`);
+}
+function usarEfectivoLince(monto) { diaParaEditar().ventasEfectivo = monto; cerrarModal(); guardar(); dibujar(); }
+
+// ---------- Cargar todo con un solo botón (v3.11, 11/12/2026) ----------
+// Trae, uno atrás del otro, el efectivo de LINCE y las ventas de Mercado Pago y Payway del día, y las carga sin pedir revisión.
+// Reglas iguales a los botones de siempre: no repite lo ya cargado, no carga rechazadas ni anuladas, y las transferencias
+// recibidas por Mercado Pago NO se cargan solas (se avisan, para cargarlas con "Traer ventas de Mercado Pago" si fueron ventas).
+let todoRes = null;
+function todoDia() { const f = todoRes.fecha; if (!datos.dias[f]) datos.dias[f] = nuevoDia(); return datos.dias[f]; }
+function todoProgreso(txt) {
+  abrirModal(`<h2>Cargar todo · ${fechaCorta(todoRes.fecha)}</h2><div id="todoLineas">${todoLineas()}</div><p class="hint" style="font-size:14px;margin-top:12px">${txt}</p>`);
+}
+// Carga en el día las ventas traídas de una terminal y devuelve qué hizo
+function todoAplicar(maq, pagos) {
+  const d = todoDia();
+  const yaIds = new Set(d.tarjetas.filter(t => t.extId).map(t => String(t.extId)));
+  const vale = pagos.filter(p => ESTADO_OK.includes(p.estado) && !p.anulacion && !yaIds.has(String(p.id)));
+  const sel = vale.filter(p => p.operacion !== 'money_transfer');
+  const transf = vale.filter(p => p.operacion === 'money_transfer');
+  const ya = pagos.filter(p => yaIds.has(String(p.id))).length;
+  // Si hay ventas nuevas, se borran los cupones de esa terminal cargados a mano ese día (igual que el botón de siempre), así no quedan repetidos
+  const aMano = sel.length ? d.tarjetas.filter(t => t.maq === maq && !t.extId) : [];
+  if (aMano.length) d.tarjetas = d.tarjetas.filter(t => !(t.maq === maq && !t.extId));
+  const base = Date.now();
+  sel.forEach((p, i) => {
+    const t = { id: base + i, maq, tarjeta: p.tarjeta, forma: p.forma, monto: p.monto, extId: String(p.id) };
+    if (p.canal) t.canal = p.canal;
+    d.tarjetas.push(t);
+  });
+  const suma = l => l.reduce((s, x) => s + (x.monto || 0), 0);
+  if (sel.length || aMano.length) guardar();
+  return { cargadas: sel.length, monto: suma(sel), ya, transf: transf.length, montoTransf: suma(transf),
+    borradas: aMano.length, montoBorradas: suma(aMano), total: pagos.length };
+}
+function todoLineas() {
+  const r = todoRes, L = [];
+  const lin = (ic, col, tit, txt) => L.push(`<div class="todo-l"><span class="ic" style="color:${col}">${ic}</span><div><b>${tit}</b>${txt}</div></div>`);
+  const ok = 'var(--pos)', mal = 'var(--neg)', ojo = 'var(--warn)';
+  if (r.lince) {
+    const x = r.lince;
+    if (x.error) lin('✗', mal, 'Efectivo de LINCE', esc(x.error));
+    else if (!x.tickets) lin('!', ojo, 'Efectivo de LINCE', 'LINCE no tiene ventas en este día' + (x.antes ? ' (quedó lo que estaba cargado: ' + fmt(x.antes) + ')' : '') + '.');
+    else lin('✓', ok, 'Efectivo de LINCE: ' + fmt(x.efectivo), x.tickets + (x.tickets === 1 ? ' ticket' : ' tickets') + (x.ultima ? ' · último a las ' + x.ultima : '') +
+      (x.antes && Math.abs(x.antes - x.efectivo) >= 1 ? ` · <span style="color:var(--warn)">antes había cargado ${fmt(x.antes)}, se reemplazó</span>` : ''));
+  }
+  ['MP', 'PW'].forEach(maq => {
+    const x = r[maq]; if (!x) return;
+    const nom = MAQ[maq];
+    if (x.error) { lin('✗', mal, nom, esc(x.error)); return; }
+    const partes = [];
+    if (x.ya) partes.push(x.ya + (x.ya === 1 ? ' ya estaba cargada' : ' ya estaban cargadas'));
+    if (x.borradas) partes.push(`se borraron ${x.borradas} ${x.borradas === 1 ? 'cupón cargado' : 'cupones cargados'} a mano (${fmt(x.montoBorradas)}) para no repetir`);
+    if (x.transf) partes.push(`<span style="color:var(--warn)">${x.transf} ${x.transf === 1 ? 'transferencia recibida' : 'transferencias recibidas'} por ${fmt(x.montoTransf)} NO se ${x.transf === 1 ? 'cargó' : 'cargaron'}: si fue una venta, cargala con “Traer ventas de Mercado Pago”</span>`);
+    const tit = x.cargadas ? `${nom}: ${x.cargadas} ${x.cargadas === 1 ? 'venta nueva' : 'ventas nuevas'} por ${fmt(x.monto)}` : x.total ? `${nom}: nada nuevo para cargar` : `${nom}: no tiene ventas en este día`;
+    lin(x.cargadas || x.total ? '✓' : '!', x.cargadas || x.total ? ok : ojo, tit, partes.length ? partes.join(' · ') : '');
+  });
+  if (r.est) {
+    const x = r.est;
+    if (x.estado === 'ok') lin('✓', ok, 'Estadísticas actualizadas', esc(x.texto || ''));
+    else if (x.estado === 'error') lin('✗', mal, 'Estadísticas', 'No se pudieron actualizar: ' + esc(x.texto || '') + '. Esta noche a las 19:30 se vuelven a actualizar solas.');
+    else lin('…', 'var(--muted,#64748b)', 'Estadísticas: actualizando…', 'Lee las ventas de LINCE, arma el Excel y lo sube al celular (tarda alrededor de un minuto). Podés cerrar este cartel, sigue sola.');
+  }
+  return L.join('');
+}
+// v3.12: actualizar Estadísticas MIO (lo mismo que la tarea de las 19:30) y seguir cómo va
+async function estIniciar() {
+  try { todoRes.est = JSON.parse(await api('est_actualizar')); }
+  catch (e) { todoRes.est = { estado: 'error', texto: e.message.replace(/^Error: /, '') }; }
+  const yo = todoRes;
+  while (yo.est && yo.est.estado === 'corriendo') {
+    await new Promise(r => setTimeout(r, 3000));
+    try { yo.est = JSON.parse(await api('est_estado')); } catch (e) { /* sigue probando */ }
+    const caja = document.getElementById('todoLineas');
+    if (caja && yo === todoRes) caja.innerHTML = todoLineas();
+  }
+  const caja = document.getElementById('todoLineas');
+  if (caja && yo === todoRes) caja.innerHTML = todoLineas();
+}
+function todoResumen() {
+  dibujar();
+  abrirModal(`<h2>Cargar todo · ${fechaCorta(todoRes.fecha)}</h2><div id="todoLineas">${todoLineas()}</div>
+    <p class="hint" style="font-size:13px;margin-top:12px">Las ventas rechazadas y anuladas no se cargan. Podés revisar todo en Efectivo y en Tarjetas.</p>
+    <div class="pie"><button class="btn" onclick="cerrarModal()">Listo</button></div>`);
+}
+async function cargarTodo() {
+  if (!ES_APP) { alert('Esto funciona solo en el programa Caja Diaria MIO.'); return; }
+  if (dia() && dia().cerrada) { alert('La caja de este día está cerrada. Para cargar datos, primero reabrila.'); return; }
+  todoRes = { fecha: fechaActual, lince: null, MP: null, PW: null, est: null };
+  // 1) Efectivo de LINCE
+  todoProgreso('Leyendo el efectivo en la PC de LINCE…');
+  try {
+    const r = JSON.parse(await api('lince_efectivo?fecha=' + todoRes.fecha));
+    const d = todoDia(), antes = d.ventasEfectivo || 0;
+    if (r.tickets) { d.ventasEfectivo = r.efectivo; guardar(); }
+    todoRes.lince = { efectivo: r.efectivo, tickets: r.tickets, ultima: r.ultima, antes };
+  } catch (e) { todoRes.lince = { error: e.message.replace(/^Error: /, '') }; }
+  estIniciar();  // v3.12: Estadísticas MIO se actualiza en segundo plano mientras sigue lo demás
+  // 2) Mercado Pago
+  todoProgreso('Buscando las ventas en Mercado Pago…');
+  try {
+    if (await api('mp_estado') !== 'si') todoRes.MP = { error: 'Falta la clave de Mercado Pago. Cargala con “Clave de Mercado Pago” en la pantalla de Tarjetas.' };
+    else todoRes.MP = todoAplicar('MP', JSON.parse(await api('mp_ventas?fecha=' + todoRes.fecha)).pagos);
+  } catch (e) { todoRes.MP = { error: e.message.replace(/^Error: /, '') }; }
+  // 3) Payway (puede tener que esperar a que el dueño entre a Mi Payway en su Chrome)
+  dibujar();
+  if (!(await pwExtensionLista('todo'))) return;
+  cargarTodoPW();
+}
+function todoSinPW() { pwEspera++; todoRes.PW = { error: 'No se trajo: se canceló la espera de Mi Payway. Podés traerlas después con “Traer ventas de Payway”.' }; todoResumen(); }
+async function cargarTodoPW() {
+  if (!todoRes) return;
+  todoProgreso('Buscando las ventas en Payway…');
+  try { todoRes.PW = todoAplicar('PW', JSON.parse(await api('pw_ventas?fecha=' + todoRes.fecha)).pagos); }
+  catch (e) {
+    if (e.message === 'sin sesion') { pwEsperarIngreso('todo'); return; }
+    todoRes.PW = { error: e.message.replace(/^Error: /, '') };
+  }
+  todoResumen();
+}
+
+// ---------- Traer las ventas desde Mercado Pago (el programa consulta la cuenta con la clave guardada) ----------
+function abrirModal(html) { const m = document.getElementById('modal'); m.innerHTML = '<div class="modal">' + html + '</div>'; m.style.display = 'flex'; }
+function cerrarModal() { const m = document.getElementById('modal'); m.style.display = 'none'; m.innerHTML = ''; }
+function abrirClaveMP() {
+  if (!ES_APP) { alert('Esto funciona solo en el programa Caja Diaria MIO.'); return; }
+  abrirModal(`<h2>Clave de Mercado Pago</h2>
+    <p class="hint" style="font-size:13.5px">Con esta clave la caja puede leer (solo leer) las ventas de tu cuenta. Queda guardada únicamente en esta computadora.</p>
+    <ol><li>Entrá a <b>mercadopago.com.ar/developers</b> con tu cuenta de Mercado Pago y tocá <b>Tus integraciones</b>.</li>
+      <li>Tocá <b>Crear aplicación</b>. Nombre: <i>Caja MIO</i>. Cuando pregunte qué vas a integrar, elegí <b>Pagos presenciales</b> o la opción más parecida.</li>
+      <li>Dentro de la aplicación, entrá a <b>Credenciales de producción</b> y copiá el <b>Access Token</b> (empieza con <b>APP_USR-</b>).</li>
+      <li>Pegalo acá abajo y tocá <b>Guardar clave</b>.</li></ol>
+    <label>Access Token</label><input id="mpClave" type="password" placeholder="APP_USR-..." autocomplete="off">
+    <div class="hint" id="mpClaveMsg"></div>
+    <div class="pie"><button class="btn peligro" onclick="guardarClaveMP(true)">Borrar clave</button><span style="flex:1"></span>
+      <button class="btn sec" onclick="cerrarModal()">Cancelar</button><button class="btn" onclick="guardarClaveMP()">Guardar clave</button></div>`);
+  document.getElementById('mpClave').focus();
+}
+async function guardarClaveMP(borrar) {
+  const msg = document.getElementById('mpClaveMsg');
+  const clave = borrar ? '' : document.getElementById('mpClave').value.trim();
+  if (borrar && !confirm('¿Borrar la clave de Mercado Pago de esta computadora?')) return;
+  if (!borrar && !clave.startsWith('APP_USR-')) { msg.style.color = 'var(--neg)'; msg.textContent = 'La clave tiene que empezar con APP_USR- (la de producción).'; return; }
+  msg.style.color = ''; msg.textContent = 'Probando la clave con Mercado Pago…';
+  try {
+    const cuenta = await api('mp_clave', clave);
+    cerrarModal();
+    alert(borrar ? 'Clave borrada.' : 'Clave guardada. Cuenta de Mercado Pago: ' + cuenta + '\n\nYa podés tocar “Traer ventas de Mercado Pago”.');
+  } catch (e) { msg.style.color = 'var(--neg)'; msg.textContent = e.message.replace(/^Error: /, ''); }
+}
+let ventasTraidas = [], maqTraida = 'MP';   // lo que trajo Mercado Pago o Payway, mientras se revisa
+async function traerVentas(maq) {
+  if (!ES_APP) { alert('Esto funciona solo en el programa Caja Diaria MIO.'); return; }
+  if (maq === 'MP') {
+    try { if (await api('mp_estado') !== 'si') { abrirClaveMP(); return; } } catch (e) { alert('No se pudo consultar: ' + e.message); return; }
+  }
+  if (maq === 'PW' && !(await pwExtensionLista('ventas'))) return;
+  abrirModal(`<h2>${MAQ[maq]} · ${fechaCorta(fechaActual)}</h2><p class="hint" style="font-size:14px">Buscando las ventas del día en ${MAQ[maq]}…</p>`);
+  try {
+    const r = JSON.parse(await api((maq === 'MP' ? 'mp_ventas' : 'pw_ventas') + '?fecha=' + fechaActual));
+    ventasTraidas = r.pagos; maqTraida = maq;
+    revisarVentas(r.cuenta);
+  } catch (e) {
+    if (maq === 'PW' && e.message === 'sin sesion') {
+      pwEsperarIngreso('ventas');
+      return;
+    }
+    abrirModal(`<h2>${MAQ[maq]}</h2><p style="color:var(--neg)">${esc(e.message)}</p><div class="pie">${maq === 'MP' ? '<button class="btn sec" onclick="abrirClaveMP()">Cambiar la clave</button>' : ''}<button class="btn" onclick="cerrarModal()">Cerrar</button></div>`);
+  }
+}
+const ESTADO_MP = { approved: 'Aprobada', refunded: 'Devuelta', cancelled: 'Cancelada', rejected: 'Rechazada', in_process: 'En proceso', pending: 'Pendiente', charged_back: 'Contracargo',
+  APROBADO: 'Aprobada', ACREDITADO: 'Acreditada', PRESENTADO: 'Presentada', RECHAZADO: 'Rechazada', ANULADA: 'Anulada', ANULACION: 'Anulación' };
+const ESTADO_OK = ['approved', 'APROBADO', 'ACREDITADO', 'PRESENTADO', 'LIQUIDADO', 'PAGADO'];   // ventas que se pueden cargar
+function revisarVentas(cuenta) {
+  const maq = maqTraida, nom = MAQ[maq], d = dia() || nuevoDia();
+  const yaIds = new Set(d.tarjetas.filter(t => t.extId).map(t => String(t.extId)));
+  const aMano = d.tarjetas.filter(t => t.maq === maq && !t.extId);
+  ventasTraidas.forEach(p => {
+    p.ya = yaIds.has(String(p.id));
+    p.vale = ESTADO_OK.includes(p.estado) && !p.anulacion && !p.ya;
+    p.marcada = p.vale && p.operacion !== 'money_transfer';   // las transferencias recibidas no se marcan solas
+  });
+  const canalSel = (p, i) => maq !== 'MP' ? '' : `<td>${p.vale ? `<select onchange="ventasTraidas[${i}].canal=this.value">${[['', 'Point'], ['QR', 'QR'], ['Link', 'Link de pago']].filter(c => c[0] || p.forma !== 'Dinero en cuenta').map(c => `<option value="${c[0]}" ${c[0] === p.canal ? 'selected' : ''}>${c[1]}</option>`).join('')}</select>` : (CANAL[p.canal] || 'Point')}</td>`;
+  const filas = ventasTraidas.map((p, i) => `<tr class="${p.vale ? '' : 'ya'}">
+    <td style="width:30px">${p.vale ? `<input type="checkbox" ${p.marcada ? 'checked' : ''} onchange="ventasTraidas[${i}].marcada=this.checked;totalTraidas()">` : ''}</td>
+    <td>${p.hora}</td><td>${esc(p.tarjeta)}</td><td>${esc(p.forma)}${p.operacion === 'money_transfer' ? ' <span class="pct">(transferencia recibida)</span>' : ''}</td>
+    ${canalSel(p, i)}<td class="r">${p.anulacion ? '− ' : ''}${fmt(p.monto)}</td><td>${p.ya ? 'ya cargada' : (ESTADO_MP[p.estado] || p.estado)}</td></tr>`).join('');
+  const totMano = aMano.reduce((s, t) => s + t.monto, 0);
+  abrirModal(`<h2>${nom} · ${fechaCorta(fechaActual)}</h2>
+    <p class="hint" style="font-size:13.5px">Cuenta: ${esc(cuenta)} · Revisá las ventas y destildá las que no correspondan a la caja.${maq === 'MP' ? ' Si alguna dice “Point” y fue con QR o link, cambiala en la columna “Cobrado con”.' : ' Las rechazadas y anuladas no se cargan.'}</p>
+    ${ventasTraidas.length ? `<div style="max-height:52vh;overflow:auto"><table><tr><th></th><th>Hora</th><th>Tarjeta</th><th>Forma</th>${maq === 'MP' ? '<th>Cobrado con</th>' : ''}<th class="r">Monto</th><th>Estado</th></tr>${filas}</table></div>`
+      : `<p class="vacio">${nom} no tiene ventas en este día.</p>`}
+    ${aMano.length ? `<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--text);margin-top:14px"><input type="checkbox" id="trReemplazar" checked>
+      Borrar los ${aMano.length} cupones de ${nom} cargados a mano este día (${fmt(totMano)}), así no quedan repetidos</label>` : ''}
+    <div class="pie"><b id="trTotal" style="flex:1"></b><button class="btn sec" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn" id="trCargar" onclick="cargarTraidas()">Cargar</button></div>`);
+  totalTraidas();
+}
+function totalTraidas() {
+  const sel = ventasTraidas.filter(p => p.marcada);
+  document.getElementById('trTotal').textContent = sel.length + ' ventas marcadas · ' + fmt(sel.reduce((s, p) => s + p.monto, 0));
+  document.getElementById('trCargar').textContent = 'Cargar ' + sel.length + ' ventas';
+}
+function cargarTraidas() {
+  const maq = maqTraida, sel = ventasTraidas.filter(p => p.marcada);
+  const reemplazar = document.getElementById('trReemplazar') && document.getElementById('trReemplazar').checked;
+  if (!sel.length && !reemplazar) { cerrarModal(); return; }
+  const d = diaParaEditar();
+  if (reemplazar) d.tarjetas = d.tarjetas.filter(t => !(t.maq === maq && !t.extId));
+  const base = Date.now();
+  sel.forEach((p, i) => {
+    const t = { id: base + i, maq, tarjeta: p.tarjeta, forma: p.forma, monto: p.monto, extId: String(p.id) };
+    if (p.canal) t.canal = p.canal;
+    d.tarjetas.push(t);
+  });
+  cerrarModal(); guardar(); dibujar();
+  alert('Listo: se cargaron ' + sel.length + ' ventas de ' + MAQ[maq] + ' por ' + fmt(sel.reduce((s, p) => s + p.monto, 0)) + '.');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modal').style.display === 'flex') { e.stopImmediatePropagation(); cerrarModal(); } }, true);
+
+// Agrupa cupones por tarjeta y forma de pago
+function resumenTarjetas(lista) {
+  const g = {};
+  lista.forEach(t => {
+    const k = t.tarjeta + '|' + t.forma + '|' + (t.canal || '');
+    if (!g[k]) g[k] = { tarjeta: t.tarjeta, forma: t.forma, canal: t.canal || '', cant: 0, monto: 0 };
+    g[k].cant++; g[k].monto += t.monto;
+  });
+  return Object.values(g).sort((a, b) => a.canal.localeCompare(b.canal) || a.tarjeta.localeCompare(b.tarjeta) || FORMAS_DINERO.indexOf(a.forma) - FORMAS_DINERO.indexOf(b.forma));
+}
+function formaTxt(t) { return (t.canal ? CANAL[t.canal] + ' · ' : '') + t.forma; }
+function htmlResumen(lista) {
+  if (!lista.length) return '<tr><td class="vacio">Sin ventas registradas</td></tr>';
+  const filas = resumenTarjetas(lista);
+  const tot = lista.reduce((s, t) => s + t.monto, 0);
+  return '<tr><th>Tarjeta</th><th>Forma de pago</th><th class="r">Cupones</th><th class="r">Monto</th></tr>' +
+    filas.map(f => `<tr><td>${esc(f.tarjeta)}</td><td>${formaTxt(f)}</td><td class="r">${f.cant}</td><td class="r">${fmt(f.monto)}</td></tr>`).join('') +
+    `<tr class="tot"><td colspan="2">Total</td><td class="r">${lista.length}</td><td class="r">${fmt(tot)}</td></tr>`;
+}
+
+function cambiarBillete(b, v) { const d = diaParaEditar(); d.billetes[b] = Math.max(0, parseInt(v) || 0); guardar(); dibujar(); }
+
+function cerrarCaja() {
+  const c = calcular(fechaActual);
+  if (!c.hayArqueo && !confirm('Todavía no se hizo el arqueo (contar el efectivo). ¿Cerrar igual?')) return;
+  const d = diaParaEditar();
+  if (d.inicial === null) d.inicial = c.inicial; // fija el saldo inicial usado
+  d.cerrada = true; guardar(); dibujar();
+}
+function reabrirCaja() { if (confirm('¿Reabrir la caja para corregir?')) { dia().cerrada = false; guardar(); dibujar(); } }
+function borrarDia() {
+  if (!dia()) return;
+  if (confirm('¿Borrar TODOS los datos del ' + fechaCorta(fechaActual) + '? No se puede deshacer.')) { delete datos.dias[fechaActual]; guardar(); dibujar(); }
+}
+
+function cargarDia(f) { if (!f) return; if (tarjetaEditando) cancelarEdicionTarjeta(); fechaActual = f; dibujar(); }
+function moverDia(n) { const d = new Date(fechaActual + 'T12:00'); d.setDate(d.getDate() + n); cargarDia(d.toISOString().slice(0, 10)); }
+function lin(txt, v, cls = '', estilo = '') { return `<div class="lin ${cls}"><span>${txt}</span><span class="v" style="${estilo}">${v}</span></div>`; }
+function colorDif(c) { return !c.hayArqueo ? 'var(--muted)' : Math.abs(c.dif) < .5 ? 'var(--pos)' : c.dif < 0 ? 'var(--neg)' : 'var(--warn)'; }
+
+// Paso 1: ventas del día separadas por medio de cobro, con su peso sobre el total
+function dibujarVentasDia(d, c) {
+  const deMP = canal => d.tarjetas.filter(t => t.maq === 'MP' && (t.canal || '') === canal).reduce((s, t) => s + t.monto, 0);
+  const filas = [
+    { n: 'Efectivo', v: d.ventasEfectivo, col: '#10b981' },
+    { n: 'Mercado Pago', v: c.mp, col: 'var(--mp)', sub: [['Point (posnet)', deMP('')], ['Código QR', deMP('QR')], ['Link de pago', deMP('Link')]] },
+    { n: 'Payway', v: c.pw, col: 'var(--pw)' },
+  ];
+  const tot = filas.reduce((s, f) => s + f.v, 0);
+  const pct = v => tot ? Math.round(v / tot * 100) + '%' : '–';
+  document.getElementById('apVentas').innerHTML =
+    `<div class="mv-barra">${filas.map(f => f.v ? `<div style="width:${f.v / tot * 100}%;background:${f.col}"></div>` : '').join('')}</div>` +
+    filas.map(f => `<div class="mv"><i style="background:${f.col}"></i><span>${f.n}</span><span class="v">${fmt(f.v)}</span><span class="p">${pct(f.v)}</span></div>` +
+      (f.sub && f.v ? f.sub.filter(s => s[1]).map(s => `<div class="mv sub"><i></i><span>${s[0]}</span><span class="v">${fmt(s[1])}</span><span class="p"></span></div>`).join('') : '')).join('') +
+    `<div class="mv-tot"><span>Venta total del día</span><b>${fmt(tot)}</b></div>`;
+}
+
+function dibujar() {
+  const d = dia() || nuevoDia();
+  const c = calcular(fechaActual);
+  const cerrada = !!d.cerrada;
+  document.getElementById('fecha').value = fechaActual;
+  document.getElementById('topReserva').textContent = fmtR(saldoReserva('9999-12-31'));
+  document.getElementById('btnOjo').innerHTML = reservaOculta() ? OJO_NO : OJO;
+  if (tabActual === 'hist') { dibujarHist(); return; }
+  if (tabActual === 'reserva') { dibujarReserva(); return; }
+  if (tabActual === 'cobros') { dibujarCobros(); return; }
+  document.getElementById('subtitulo').textContent = fechaLarga(fechaActual);
+  const est = document.getElementById('estado');
+  est.className = 'estado ' + (cerrada ? 'cerrada' : 'abierta'); est.textContent = cerrada ? 'Caja cerrada' : 'Caja abierta';
+
+  const v = (id, n) => { const el = document.getElementById(id); if (document.activeElement !== el) el.value = n ? fmt(n) : ''; };
+  v('inicial', d.inicial === null ? c.inicial : d.inicial);
+  v('ventasEfectivo', d.ventasEfectivo);
+  v('monedas', d.monedas); v('retiroCierre', d.retiroCierre);
+  document.getElementById('retiroDestino').value = d.retiroDestino || 'Dueño';
+  document.getElementById('notas').value = d.notas || '';
+  const nota = document.getElementById('notaInicial');
+  nota.style.color = '';
+  nota.textContent = c.inicialAuto ? 'Tomado de lo que quedó en caja el ' + fechaCorta(c.desde) + '. Si no coincide, corregilo.' : '';
+  // Saldo inicial escrito o fijado al cerrar: avisar si ya no coincide con lo que quedó el día anterior (por ejemplo, si después se corrigió ese día)
+  const ant = !c.inicialAuto && diaAnterior(fechaActual);
+  if (ant) {
+    const quedo = calcular(ant).queda;
+    if (Math.abs(c.inicial - quedo) >= 1) {
+      nota.style.color = 'var(--warn)';
+      nota.textContent = 'Ojo: el ' + fechaCorta(ant) + ' quedaron ' + fmt(quedo) + ' en caja y acá el saldo inicial es ' + fmt(c.inicial) +
+        ' (diferencia ' + fmt(Math.abs(c.inicial - quedo)) + '). Si se corrigió ese día, actualizá este saldo' + (d.cerrada ? ' (reabrí la caja para corregirlo)' : ' o borralo para que se tome solo') + '.';
+    }
+  }
+  document.getElementById('apSubtotal').textContent = fmt(c.inicial + d.ventasEfectivo);
+  dibujarVentasDia(d, c);
+
+  // KPIs
+  document.getElementById('kTotal').textContent = fmt(c.total);
+  document.getElementById('kTotalS').textContent = 'efectivo ' + fmt(d.ventasEfectivo) + ' · tarjetas ' + fmt(c.mp + c.pw);
+  document.getElementById('kEsperado').textContent = fmt(c.esperado);
+  document.getElementById('kContado').textContent = c.hayArqueo ? fmt(c.contado) : '—';
+  const kd = document.getElementById('kDif'), kds = document.getElementById('kDifS');
+  document.getElementById('kDifBox').style.setProperty('--c', colorDif(c));
+  kd.style.color = colorDif(c);
+  if (!c.hayArqueo) { kd.textContent = '—'; kds.textContent = 'falta hacer el arqueo'; }
+  else if (Math.abs(c.dif) < .5) { kd.textContent = fmt(0); kds.textContent = 'la caja cierra justa'; }
+  else { kd.textContent = (c.dif > 0 ? '+ ' : '− ') + fmt(Math.abs(c.dif)); kds.textContent = c.dif > 0 ? 'sobrante' : 'faltante'; }
+
+  // Movimientos de caja (paso 2)
+  const deCaja = d.gastos.filter(g => TIPOS[g.tipo].caja !== 0);
+  document.getElementById('tablaGastos').innerHTML = deCaja.length ?
+    '<tr><th>Tipo</th><th>Detalle</th><th class="r">Monto</th><th></th></tr>' +
+    deCaja.map(g => `<tr><td>${badge(g.tipo)}</td><td>${esc(g.concepto)}</td><td class="r" style="color:${TIPOS[g.tipo].caja > 0 ? 'var(--pos)' : ''}">${TIPOS[g.tipo].caja > 0 ? '+ ' : ''}${fmt(g.monto)}</td><td style="width:30px"><button class="x ed" onclick="borrarMov(${g.id})" title="Borrar">${ICO_X}</button></td></tr>`).join('') +
+    `<tr class="tot"><td colspan="2">Total salidas de caja</td><td class="r">${fmt(c.salidas)}</td><td></td></tr>` +
+    (c.deReserva ? `<tr class="tot"><td colspan="2" style="border-top:0">Ingresos desde la Reserva</td><td class="r" style="color:var(--pos)">+ ${fmt(c.deReserva)}</td><td></td></tr>` : '')
+    : '<tr><td class="vacio">Sin gastos, retiros ni ingresos registrados</td></tr>';
+
+  document.getElementById('resMP').innerHTML = htmlResumen(d.tarjetas.filter(t => t.maq === 'MP'));
+  document.getElementById('resPW').innerHTML = htmlResumen(d.tarjetas.filter(t => t.maq === 'PW'));
+  document.getElementById('tablaCupones').innerHTML = d.tarjetas.length ? '<tr><th>Terminal</th><th>Tarjeta</th><th>Forma</th><th class="r">Monto</th><th></th></tr>' + d.tarjetas.map(t =>
+    `<tr${t.id === tarjetaEditando ? ' style="background:var(--warn-soft)"' : ''}><td><span class="badge b-${t.maq.toLowerCase()}">${nombreMaq(t)}</span></td><td>${esc(t.tarjeta)}</td><td>${t.forma}</td><td class="r">${fmt(t.monto)}</td><td style="width:150px;white-space:nowrap;text-align:right"><button class="btn sec ed" style="height:30px;padding:0 10px;font-size:12.5px;margin-right:6px" onclick="editarTarjeta(${t.id})" title="Corregir este cupón">${ICO_EDIT}Corregir</button><button class="x ed" onclick="borrarTarjeta(${t.id})" title="Borrar">${ICO_X}</button></td></tr>`).join('')
+    : '<tr><td class="vacio">Sin cupones cargados</td></tr>';
+
+  document.getElementById('tablaBilletes').innerHTML = BILLETES.map(b => {
+    const n = d.billetes[b] || 0;
+    return `<tr><td><span class="billete">${fmt(b)}</span></td><td><input class="ed" type="number" min="0" inputmode="numeric" value="${n || ''}" onchange="cambiarBillete(${b},this.value)"></td><td class="r" style="color:${n ? 'var(--text)' : 'var(--muted)'}">${fmt(b * n)}</td></tr>`;
+  }).join('');
+  document.getElementById('contado').textContent = fmt(c.contado);
+
+  // Resultado
+  let h = lin('Saldo inicial', fmt(c.inicial)) + lin('Ventas en efectivo', '+ ' + fmt(d.ventasEfectivo));
+  if (c.deReserva) h += lin('Traído de la Reserva', '+ ' + fmt(c.deReserva));
+  SALIDAS.forEach(([tipo, txt]) => { const m = c.porTipo(tipo); if (m || tipo === 'Gasto') h += lin(txt, '− ' + fmt(m)); });
+  h += lin('Debería haber en caja', fmt(c.esperado), 'fuerte');
+  h += lin('Contado en el arqueo', c.hayArqueo ? fmt(c.contado) : '—', 'fuerte');
+  document.getElementById('lineasResultado').innerHTML = h;
+  const rd = document.getElementById('rDif');
+  if (!c.hayArqueo) { rd.className = 'resultado pend'; rd.innerHTML = '<span>Falta hacer el arqueo (paso 4)</span>'; }
+  else if (Math.abs(c.dif) < 0.5) { rd.className = 'resultado ok'; rd.innerHTML = '<span>La caja cierra justa</span><span class="v">' + fmt(0) + '</span>'; }
+  else if (c.dif < 0) { rd.className = 'resultado falta'; rd.innerHTML = '<span>Faltante de caja</span><span class="v">− ' + fmt(-c.dif) + '</span>'; }
+  else { rd.className = 'resultado sobra'; rd.innerHTML = '<span>Sobrante de caja</span><span class="v">+ ' + fmt(c.dif) + '</span>'; }
+  document.getElementById('rQueda').textContent = fmt(c.queda);
+  dibujarMenuDia(d, c);
+
+  // Reserva del día
+  document.getElementById('resAntes').textContent = fmtR(saldoReserva(fechaActual, false));
+  const movRes = movimientos(fechaActual).filter(m => TIPOS[m.tipo].res !== 0);
+  document.getElementById('resMovsDia').innerHTML = movRes.map(m => {
+    const pos = TIPOS[m.tipo].res > 0;
+    const borrar = m.cierre ? '' : ` <button class="btn sec ed" style="height:26px;padding:0 9px;font-size:12px;margin-left:6px" onclick="anularMovRes('${fechaActual}',${m.id})" title="Anular este movimiento">Anular</button>`;
+    return `<div class="lin sub"><span>${badge(m.tipo)} ${esc(m.concepto)}${borrar}</span><span class="v" style="color:${pos ? 'var(--pos)' : 'var(--neg)'}">${pos ? '+ ' : '− '}${fmt(m.monto)}</span></div>`;
+  }).join('');
+  document.getElementById('resAhora').textContent = fmtR(saldoReserva(fechaActual));
+
+  document.getElementById('ventaDia').innerHTML =
+    lin('Efectivo', fmt(d.ventasEfectivo)) +
+    lin('<span class="badge b-mp">Mercado Pago</span>', fmt(c.mp)) +
+    lin('<span class="badge b-pw">Payway</span>', fmt(c.pw)) +
+    `<div class="total-box"><span class="t">Total vendido</span><span class="v">${fmt(c.total)}</span></div>`;
+
+  document.querySelectorAll('#vistaDia .ed').forEach(el => el.disabled = cerrada);
+  document.getElementById('avisoCerrada').style.display = cerrada ? 'flex' : 'none';
+  document.getElementById('btnCerrar').style.display = cerrada ? 'none' : '';
+  document.getElementById('btnReabrir').style.display = cerrada ? '' : 'none';
+}
+
+// ---------- Pantalla principal resumida: cada paso se abre en su propia pantalla ----------
+const PANTALLAS = {
+  efectivo: { n: 1, t: 'Apertura y ventas en efectivo', ico: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>' },
+  gastos:   { n: 2, t: 'Gastos, retiros e ingresos', ico: '<path d="M12 5v14M5 12l7 7 7-7"/>' },
+  tarjetas: { n: 3, t: 'Ventas con tarjeta', ico: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>' },
+  arqueo:   { n: 4, t: 'Arqueo de caja', ico: '<path d="M4 7h16M4 12h16M4 17h10"/>' },
+  cierre:   { n: 5, t: 'Resultado y cierre', ico: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>' },
+  reserva:  { n: 6, t: 'Reserva', ico: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.2"/>' },
+};
+let pantallaAbierta = null;
+function abrirPantalla(p) {
+  pantallaAbierta = p;
+  const v = document.getElementById('vistaDia');
+  v.classList.remove('resumen'); v.classList.add('panel');
+  document.querySelectorAll('#vistaDia .pantalla').forEach(el => el.classList.toggle('ver', el.dataset.p === p));
+  document.getElementById('tituloPantalla').textContent = PANTALLAS[p].t;
+  window.scrollTo(0, 0);
+  const primero = document.querySelector('#vistaDia .pantalla.ver input.monto:not(:disabled), #vistaDia .pantalla.ver select:not(:disabled)');
+  if (primero && p !== 'arqueo') primero.focus();
+}
+function cerrarPantalla() {
+  if (tarjetaEditando) cancelarEdicionTarjeta();
+  pantallaAbierta = null;
+  const v = document.getElementById('vistaDia');
+  v.classList.remove('panel'); v.classList.add('resumen');
+  document.querySelectorAll('#vistaDia .pantalla').forEach(el => el.classList.remove('ver'));
+  window.scrollTo(0, 0);
+  dibujar();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pantallaAbierta) cerrarPantalla(); });
+function dibujarMenuDia(d, c) {
+  const deCaja = d.gastos.filter(g => TIPOS[g.tipo].caja !== 0);
+  const movRes = movimientos(fechaActual).filter(m => TIPOS[m.tipo].res !== 0);
+  const cupones = d.tarjetas.length;
+  const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+  const dif = !c.hayArqueo ? 'falta contar la plata' : Math.abs(c.dif) < .5 ? 'la caja cierra justa' : (c.dif < 0 ? 'faltan ' : 'sobran ') + fmt(Math.abs(c.dif));
+  const info = {
+    efectivo: [fmt(d.ventasEfectivo), 'inicial ' + fmt(c.inicial), d.ventasEfectivo > 0],
+    gastos:   [fmt(c.salidas), (deCaja.length ? plural(deCaja.length, 'movimiento', 'movimientos') : 'sin gastos ni retiros') + (c.deReserva ? ' · + ' + fmt(c.deReserva) + ' de la Reserva' : ''), deCaja.length > 0],
+    tarjetas: [fmt(c.mp + c.pw), cupones ? plural(cupones, 'cupón', 'cupones') + ' · MP ' + fmt(c.mp) + ' · Payway ' + fmt(c.pw) : 'sin cupones cargados', cupones > 0],
+    arqueo:   [c.hayArqueo ? fmt(c.contado) : 'Sin hacer', dif, c.hayArqueo],
+    cierre:   [fmt(c.queda), (d.cerrada ? 'caja cerrada' : 'caja abierta') + ' · queda para mañana', !!d.cerrada],
+    reserva:  [fmtR(saldoReserva(fechaActual)), movRes.length ? plural(movRes.length, 'movimiento hoy', 'movimientos hoy') : 'sin movimientos hoy', movRes.length > 0],
+  };
+  document.getElementById('menuDia').innerHTML = Object.entries(PANTALLAS).map(([k, p]) => {
+    const [vv, ss, listo] = info[k];
+    return `<button class="paso-t${listo ? ' listo' : ''}" onclick="abrirPantalla('${k}')">
+      <span class="n"><svg class="i" viewBox="0 0 24 24">${listo ? '<path d="M5 12l5 5 9-10"/>' : p.ico}</svg></span>
+      <span class="cuerpo"><div class="tt">${p.n}. ${p.t}</div><div class="vv">${vv}</div><div class="ss">${esc(ss)}</div></span>
+      <span class="ir">${d.cerrada ? 'Ver' : 'Cargar'}<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 6l6 6-6 6"/></svg></span></button>`;
+  }).join('');
+}
+
+// ---------- Pestañas ----------
+function verTab(t) {
+  tabActual = t;
+  if (pantallaAbierta) { pantallaAbierta = null; const v = document.getElementById('vistaDia'); v.classList.remove('panel'); v.classList.add('resumen'); }
+  ['dia', 'hist', 'reserva', 'cobros'].forEach(x => {
+    document.getElementById({ dia: 'vistaDia', hist: 'vistaHist', reserva: 'vistaReserva', cobros: 'vistaCobros' }[x]).style.display = x === t ? '' : 'none';
+    document.getElementById('tab-' + x).classList.toggle('on', x === t);
+  });
+  document.getElementById('titulo').textContent = { dia: 'Caja del día', hist: 'Resumen mensual', reserva: 'Reserva', cobros: 'Cobros de tarjetas' }[t];
+  document.getElementById('estado').style.display = t === 'dia' ? '' : 'none';
+  document.getElementById('selFecha').style.display = t === 'dia' ? '' : 'none';
+  document.getElementById('btnHoy').style.display = t === 'dia' ? '' : 'none';
+  document.getElementById('selMes').style.display = t === 'hist' ? '' : 'none';
+  if (t === 'hist') { const m = document.getElementById('mesHist'); if (!m.value) m.value = fechaActual.slice(0, 7); }
+  if (t === 'reserva') document.getElementById('subtitulo').textContent = 'Dinero guardado fuera de la caja';
+  if (t === 'cobros') document.getElementById('subtitulo').textContent = 'Lo que van a depositar Mercado Pago y Payway';
+  window.scrollTo(0, 0);
+  dibujar();
+}
+
+// ---------- Resumen mensual ----------
+function diasDelMes() { const m = document.getElementById('mesHist').value; return Object.keys(datos.dias).filter(f => f.startsWith(m)).sort(); }
+function totalesMes(fs) {
+  const t = { ef: 0, mp: 0, pw: 0, tot: 0, g: 0, aRes: 0, aBanco: 0, ret: 0, retM: 0, retR: 0, adel: 0, adelPor: {}, deRes: 0, resBanco: 0, ingRes: 0, dif: 0, falt: 0, sobr: 0, diasArq: 0, diasJustos: 0, diasVenta: 0 };
+  fs.forEach(f => {
+    const d = datos.dias[f], c = calcular(f), mv = movimientos(f);
+    t.ef += d.ventasEfectivo; t.mp += c.mp; t.pw += c.pw; t.tot += c.total;
+    if (c.total > 0) t.diasVenta++;
+    t.g += c.gastos;
+    t.aRes += suma(mv, m => m.tipo === 'A Reserva');
+    t.aBanco += suma(mv, m => m.tipo === 'A Banco');
+    t.ret += suma(mv, m => m.tipo === 'Retiro');
+    t.retM += suma(mv, m => m.tipo === 'Retiro Marcelo');
+    t.retR += suma(mv, m => m.tipo === 'Retiro Ruben');
+    mv.filter(m => m.tipo === 'Adelanto').forEach(m => {
+      t.adel += m.monto;
+      const k = m.concepto.trim().toLowerCase();
+      if (!t.adelPor[k]) t.adelPor[k] = { nombre: m.concepto.trim(), monto: 0 };
+      t.adelPor[k].monto += m.monto;
+    });
+    t.deRes += suma(mv, m => m.tipo === 'Reserva a Caja');
+    t.resBanco += suma(mv, m => m.tipo === 'Reserva a Banco');
+    t.ingRes += suma(mv, m => m.tipo === 'Ingreso Reserva');
+    if (c.hayArqueo) {
+      t.diasArq++; t.dif += c.dif;
+      if (Math.abs(c.dif) < 0.5) t.diasJustos++; else if (c.dif < 0) t.falt += -c.dif; else t.sobr += c.dif;
+    }
+  });
+  return t;
+}
+function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; }
+
+function dibujarHist() {
+  const fs = diasDelMes();
+  const mes = document.getElementById('mesHist').value;
+  const t = totalesMes(fs);
+  const finMes = mes + '-31';
+  document.getElementById('subtitulo').textContent = nombreMes(mes).replace(/^./, c => c.toUpperCase());
+
+  document.getElementById('kpis').innerHTML = [
+    ['Total vendido', fmt(t.tot), t.diasVenta + ' días con venta', 'var(--accent)'],
+    ['Promedio diario', fmt(t.diasVenta ? t.tot / t.diasVenta : 0), 'por día con venta', '#64748b'],
+    ['Gastos del mes', fmt(t.g), pct(t.g, t.tot) + ' de lo vendido', 'var(--neg)'],
+    ['Reserva al cierre del mes', fmtR(saldoReserva(finMes)), 'ingresó ' + fmt(t.aRes + t.ingRes) + ' en el mes', 'var(--res)'],
+  ].map(k => `<div class="kpi acc" style="--c:${k[3]}"><div class="t">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+
+  // Gráfico de barras apiladas por día
+  const nDias = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate();
+  const porDia = [];
+  let max = 0;
+  for (let i = 1; i <= nDias; i++) {
+    const f = mes + '-' + String(i).padStart(2, '0');
+    const d = datos.dias[f], c = d ? calcular(f) : null;
+    const x = c ? { f, ef: d.ventasEfectivo, mp: c.mp, pw: c.pw, tot: c.total } : { f, ef: 0, mp: 0, pw: 0, tot: 0 };
+    porDia.push(x); max = Math.max(max, x.tot);
+  }
+  const alto = v => max ? (v / max * 96) + '%' : '0';
+  document.getElementById('grafico').innerHTML = !max ? '<div class="vacio">No hay ventas registradas en este mes</div>' :
+    '<div class="graf">' + porDia.map(x => `<div class="b" title="${diaSemana(x.f)} ${fechaCorta(x.f)}\nTotal: ${fmt(x.tot)}\nEfectivo: ${fmt(x.ef)}\nMercado Pago: ${fmt(x.mp)}\nPayway: ${fmt(x.pw)}" onclick="cargarDia('${x.f}');verTab('dia')">
+      <div style="height:${alto(x.pw)};background:var(--pw)"></div>
+      <div style="height:${alto(x.mp)};background:var(--mp)"></div><div style="height:${alto(x.ef)};background:#10b981"></div></div>`).join('') + '</div>' +
+    '<div class="ejes">' + porDia.map(x => `<span>${+x.f.slice(8)}</span>`).join('') + '</div>' +
+    '<div class="leyenda"><span><i style="background:#10b981"></i>Efectivo</span><span><i style="background:var(--mp)"></i>Mercado Pago</span><span><i style="background:var(--pw)"></i>Payway</span></div>';
+
+  const fp = (v) => fmt(v) + `<span class="pct">${pct(v, t.tot)}</span>`;
+  document.getElementById('mesVentas').innerHTML =
+    lin('Efectivo', fp(t.ef)) +
+    lin('<span class="badge b-mp">Mercado Pago</span>', fp(t.mp)) +
+    lin('<span class="badge b-pw">Payway</span>', fp(t.pw)) +
+    `<div class="total-box"><span class="t">Total vendido</span><span class="v">${fmt(t.tot)}</span></div>`;
+
+  // Gastos agrupados por detalle
+  const grupos = {};
+  fs.forEach(f => datos.dias[f].gastos.filter(g => g.tipo === 'Gasto').forEach(g => {
+    const k = g.concepto.trim().toLowerCase();
+    if (!grupos[k]) grupos[k] = { nombre: g.concepto.trim(), monto: 0, veces: 0 };
+    grupos[k].monto += g.monto; grupos[k].veces++;
+  }));
+  const gl = Object.values(grupos).sort((a, b) => b.monto - a.monto);
+  const gmax = gl.length ? gl[0].monto : 0;
+  document.getElementById('mesGastos').innerHTML = !gl.length ? '<div class="vacio">Sin gastos en este mes</div>' :
+    '<table>' + gl.map(g => `<tr><td>${esc(g.nombre)} <span class="pct">${g.veces} ${g.veces === 1 ? 'vez' : 'veces'}</span><div class="barra-h"><div style="width:${g.monto / gmax * 100}%"></div></div></td><td class="r" style="vertical-align:top">${fmt(g.monto)}</td></tr>`).join('') +
+    `<tr class="tot"><td>Total gastos</td><td class="r">${fmt(t.g)}</td></tr></table>`;
+
+  document.getElementById('mesMovs').innerHTML =
+    lin('Reserva al inicio del mes', fmtR(saldoReserva(mes + '-01', false))) +
+    lin(badge('A Reserva') + ' de la caja a la reserva', fmt(t.aRes)) +
+    lin(badge('Ingreso Reserva') + ' otros ingresos', fmt(t.ingRes)) +
+    lin(badge('Reserva a Caja') + ' devuelto a la caja', fmt(t.deRes)) +
+    lin(badge('A Banco') + ' depositado desde la caja', fmt(t.aBanco)) +
+    lin(badge('Reserva a Banco') + ' depositado desde la reserva', fmt(t.resBanco)) +
+    lin(badge('Retiro Marcelo'), fmt(t.retM)) +
+    lin(badge('Retiro Ruben'), fmt(t.retR)) +
+    (t.ret ? lin(badge('Retiro') + ' (anteriores)', fmt(t.ret)) : '') +
+    lin(badge('Adelanto'), fmt(t.adel)) +
+    Object.values(t.adelPor).sort((a, b) => b.monto - a.monto).map(a => lin(esc(a.nombre), fmt(a.monto), 'sub')).join('') +
+    lin('Total depositado en Banco', fmt(t.aBanco + t.resBanco), 'fuerte') +
+    lin('Reserva al cierre del mes', fmtR(saldoReserva(finMes)), 'fuerte', 'color:var(--res)');
+
+  document.getElementById('mesArqueos').innerHTML =
+    lin('Días con arqueo', t.diasArq) +
+    lin('Días que cerraron justos', t.diasJustos, '', 'color:var(--pos)') +
+    lin('Total de faltantes', fmt(t.falt), '', 'color:var(--neg)') +
+    lin('Total de sobrantes', fmt(t.sobr), '', 'color:var(--warn)') +
+    lin('Diferencia neta del mes', (t.dif > 0 ? '+ ' : t.dif < 0 ? '− ' : '') + fmt(Math.abs(t.dif)), 'fuerte', 'color:' + (Math.abs(t.dif) < .5 ? 'var(--pos)' : t.dif < 0 ? 'var(--neg)' : 'var(--warn)'));
+
+  const todas = fs.flatMap(f => datos.dias[f].tarjetas);
+  document.getElementById('mesMP').innerHTML = htmlResumen(todas.filter(x => x.maq === 'MP'));
+  document.getElementById('mesPW').innerHTML = htmlResumen(todas.filter(x => x.maq === 'PW'));
+
+  let html = '<tr><th>Día</th><th class="r">Efectivo</th><th class="r">Merc. Pago</th><th class="r">Payway</th><th class="r">Total venta</th><th class="r">Gastos</th><th class="r">A reserva</th><th class="r">A banco</th><th class="r">Dif. caja</th><th>Estado</th></tr>';
+  fs.forEach(f => {
+    const d = datos.dias[f], c = calcular(f), mv = movimientos(f);
+    html += `<tr class="clic" onclick="cargarDia('${f}');verTab('dia')"><td>${diaSemana(f)} ${fechaCorta(f).slice(0, 5)}</td><td class="r">${fmt(d.ventasEfectivo)}</td><td class="r">${fmt(c.mp)}</td><td class="r">${fmt(c.pw)}</td><td class="r"><b>${fmt(c.total)}</b></td><td class="r">${fmt(c.gastos)}</td><td class="r">${fmt(suma(mv, m => m.tipo === 'A Reserva'))}</td><td class="r">${fmt(suma(mv, m => m.tipo === 'A Banco' || m.tipo === 'Reserva a Banco'))}</td><td class="r" style="color:${colorDif(c)}">${c.hayArqueo ? fmt(c.dif) : '—'}</td><td>${d.cerrada ? '<span class="badge b-gasto">Cerrada</span>' : '<span class="badge b-in">Abierta</span>'}</td></tr>`;
+  });
+  if (!fs.length) html += '<tr><td colspan="10" class="vacio">No hay días registrados en este mes</td></tr>';
+  else html += `<tr class="tot"><td>Total</td><td class="r">${fmt(t.ef)}</td><td class="r">${fmt(t.mp)}</td><td class="r">${fmt(t.pw)}</td><td class="r">${fmt(t.tot)}</td><td class="r">${fmt(t.g)}</td><td class="r">${fmt(t.aRes)}</td><td class="r">${fmt(t.aBanco + t.resBanco)}</td><td class="r">${fmt(t.dif)}</td><td></td></tr>`;
+  document.getElementById('tablaHist').innerHTML = html;
+}
+
+// ---------- Reserva (historial completo) ----------
+function dibujarReserva() {
+  const lista = Object.keys(datos.dias).sort().flatMap(f => movimientos(f).filter(m => TIPOS[m.tipo].res !== 0));
+  let saldo = 0, entro = 0, banco = 0, caja = 0;
+  const filas = lista.map(m => {
+    const s = TIPOS[m.tipo].res * m.monto; saldo += s;
+    if (s > 0) entro += m.monto; else if (m.tipo === 'Reserva a Banco') banco += m.monto; else caja += m.monto;
+    return `<tr class="clic" onclick="cargarDia('${m.fecha}');verTab('dia')"><td>${diaSemana(m.fecha)} ${fechaCorta(m.fecha)}</td><td>${badge(m.tipo)}</td><td>${esc(m.concepto)}</td><td class="r" style="color:var(--pos)">${s > 0 ? fmt(m.monto) : ''}</td><td class="r" style="color:var(--neg)">${s < 0 ? fmt(m.monto) : ''}</td><td class="r"><b>${fmtR(saldo)}</b></td><td style="width:80px;text-align:right">${m.cierre ? '' : `<button class="btn sec" style="height:28px;padding:0 10px;font-size:12px" onclick="event.stopPropagation();anularMovRes('${m.fecha}',${m.id})" title="Anular este movimiento">Anular</button>`}</td></tr>`;
+  });
+  document.getElementById('rvSaldo').textContent = fmtR(saldo);
+  document.getElementById('rvEntro').textContent = fmt(entro);
+  document.getElementById('rvBanco').textContent = fmt(banco);
+  document.getElementById('rvCaja').textContent = fmt(caja);
+  document.getElementById('tablaReserva').innerHTML = '<tr><th>Fecha</th><th>Movimiento</th><th>Detalle</th><th class="r">Ingreso</th><th class="r">Egreso</th><th class="r">Saldo</th><th></th></tr>' +
+    (filas.length ? filas.reverse().join('') : '<tr><td colspan="7" class="vacio">Todavía no hay movimientos en la reserva</td></tr>');
+}
+
+// ---------- Cobros de tarjetas: cuándo y cuánto deposita cada terminal ----------
+// Feriados nacionales (días sin bancos). Sirven para contar días hábiles.
+const FERIADOS = new Set(['2026-01-01', '2026-02-16', '2026-02-17', '2026-03-23', '2026-03-24', '2026-04-02', '2026-04-03', '2026-05-01', '2026-05-25',
+  '2026-06-15', '2026-07-09', '2026-07-10', '2026-08-17', '2026-10-12', '2026-11-23', '2026-12-07', '2026-12-08', '2026-12-25',
+  '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-24', '2027-03-25', '2027-03-26', '2027-04-02', '2027-05-25', '2027-06-21',
+  '2027-07-09', '2027-08-16', '2027-10-11', '2027-12-08']);
+// Valores iniciales: dias (desde el día de la venta), habiles (true = días hábiles), com = comisión % con IVA
+// Payway (ver 2): liquidaciones reales oct-2026 (3 y 6 cuotas, pago a 2 hábiles de la venta) y tarifas
+// oficiales de Payway para el resto (arancel crédito 2%, débito 1,2%, Cuotas Payway desde 30/3/26), todo +21% IVA.
+// 3 cuotas: promo sin interés miércoles y sábados (solo arancel); los otros días, Cuotas Payway.
+// Mercado Pago (ver 4): tasas de "Costos y cuotas" de la cuenta y 144 ventas reales (16/9-16/10/2026), Point, +21% IVA:
+// débito 2,09% a 2 días corridos, crédito 5,39% al instante, cuotas sin interés 2c +4,40% y 3c +6,20%;
+// MP no ofrece más cuotas sin interés: de 4 en adelante son con interés que paga el cliente (solo el 5,39%).
+// Retención IIBB CABA (ver 5): % del bruto que la terminal descuenta además de la comisión.
+// MP: 4% desde 30/9/2026 (cruce con la cuenta, 28/10/2026).
+// Payway (ver 6): liquidaciones 20, 21 y 27/10/2026: 1 pago también a 2 hábiles de la venta, débito 1,4% + IVA,
+// e impuestos ≈ 4% del bruto además del IVA del arancel.
+// MP QR y Link de pago (ver 7): "Costos y cuotas" de la cuenta, 28/10/2026, +21% IVA.
+// QR al instante: dinero en cuenta 0,80%, débito 1,35%, crédito 5,99%, cuotas sin interés 2c +4,40%, 3c +6,20%.
+// Link de pago a 18 días: 3,39% para todo; cuotas sin interés 2c +4,40%, 3c +6,20%, 6c +10,30%.
+// Payway 3 cuotas sin promo (ver 8): liquidación real del 25/11/2026 (ventas vie 20/11, $185.500): Cuotas MiPyME,
+// 7,94% sin IVA (2% arancel + 5,94% financiación) → 9,61% con IVA, a 2 hábiles (antes 19,93%, estimado con Cuotas Payway).
+const PLAZOS_VER = 8;
+const IIBB_INICIAL = { MP: 4, PW: 4 };
+const DIAS_PROMO = [3, 6];   // 0 = domingo ... 3 = miércoles, 6 = sábado
+function plazosPayway() {
+  const c = (dias, com) => ({ dias, habiles: true, com });
+  return { 'Débito': c(2, 1.69), '1 pago': c(2, 2.42), '2 cuotas': c(2, 15.83), '3 cuotas': { ...c(2, 9.61), promo: 2.42 },
+    '4 cuotas': c(2, 23.81), '6 cuotas': c(2, 14.71), '9 cuotas': c(2, 41.79), '12 cuotas': c(2, 50.05), '18 cuotas': c(2, 63.16) };
+}
+function plazosMP() {
+  const p = {};
+  FORMAS.forEach(f => { p[f] = { dias: 0, habiles: false, com: 6.52 }; });
+  p['Débito'] = { dias: 2, habiles: false, com: 2.53 };
+  p['2 cuotas'].com = 11.84;
+  p['3 cuotas'].com = 14.02;
+  return p;
+}
+function plazosQR() {
+  const p = {};
+  FORMAS_DINERO.forEach(f => { p[f] = { dias: 0, habiles: false, com: 7.25 }; });
+  p['Dinero en cuenta'].com = 0.97;
+  p['Débito'].com = 1.63;
+  p['2 cuotas'].com = 12.57;
+  p['3 cuotas'].com = 14.75;
+  return p;
+}
+function plazosLink() {
+  const p = {};
+  FORMAS_DINERO.forEach(f => { p[f] = { dias: 18, habiles: false, com: 4.10 }; });
+  p['2 cuotas'].com = 9.43;
+  p['3 cuotas'].com = 11.60;
+  p['6 cuotas'].com = 16.56;
+  return p;
+}
+function plazosIniciales() {
+  return { MP: plazosMP(), MPQR: plazosQR(), MPLink: plazosLink(), PW: plazosPayway(), cuotasMP: 'junto', cuotasPW: 'junto', iibbMP: IIBB_INICIAL.MP, iibbPW: IIBB_INICIAL.PW, ver: PLAZOS_VER };
+}
+function plazos() {
+  if (!datos.plazos) datos.plazos = plazosIniciales();
+  const ver = datos.plazos.ver || 1;   // planilla vieja: reemplaza los valores estimados por los reales
+  if (ver < 3) { datos.plazos.PW = plazosPayway(); datos.plazos.cuotasPW = 'junto'; }
+  if (ver < 4) { datos.plazos.MP = plazosMP(); datos.plazos.cuotasMP = 'junto'; }
+  if (ver < 5) { datos.plazos.iibbMP = IIBB_INICIAL.MP; datos.plazos.iibbPW = IIBB_INICIAL.PW; }
+  if (ver < 6) {
+    const pw = plazosPayway();
+    datos.plazos.PW['Débito'] = pw['Débito']; datos.plazos.PW['1 pago'] = pw['1 pago']; datos.plazos.iibbPW = IIBB_INICIAL.PW;
+  }
+  if (ver < 7) { datos.plazos.MPQR = plazosQR(); datos.plazos.MPLink = plazosLink(); }
+  if (ver < 8 && datos.plazos.PW['3 cuotas']) datos.plazos.PW['3 cuotas'].com = 9.61;
+  datos.plazos.ver = PLAZOS_VER;
+  return datos.plazos;
+}
+function plazosPorDefecto() {
+  if (!confirm('¿Volver a poner los plazos y comisiones iniciales?')) return;
+  datos.plazos = plazosIniciales(); guardar(); dibujar();
+}
+function setPlazo(maq, forma, campo, v) {
+  const p = plazos()[maq][forma];
+  p[campo] = campo === 'habiles' ? v === '1' : campo === 'dias' ? Math.max(0, parseInt(v) || 0) : Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
+  guardar(); dibujarCobros();
+}
+function setModoCuotas(maq, v) { plazos()['cuotas' + maq] = v; guardar(); dibujarCobros(); }
+function setRetencion(maq, v) { plazos()['iibb' + maq] = Math.max(0, parseFloat(String(v).replace(',', '.')) || 0); guardar(); dibujarCobros(); }
+
+function esHabil(f) { const d = new Date(f + 'T12:00').getDay(); return d !== 0 && d !== 6 && !FERIADOS.has(f); }
+function sumarDias(f, n) { const d = new Date(f + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function sumarMeses(f, n) {
+  const [a, m, d] = f.split('-').map(Number);
+  const ult = new Date(a, m - 1 + n + 1, 0).getDate();
+  const x = new Date(a, m - 1 + n, Math.min(d, ult), 12);
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+}
+function fechaCobro(f, cfg) {
+  if (!cfg.habiles) return sumarDias(f, cfg.dias);
+  let x = f, n = cfg.dias;
+  while (n > 0) { x = sumarDias(x, 1); if (esHabil(x)) n--; }
+  while (!esHabil(x)) x = sumarDias(x, 1);   // si cae en feriado o fin de semana, pasa al próximo día hábil
+  return x;
+}
+// Arma la lista de cobros: un renglón por cupón (o uno por cuota si la terminal paga mes a mes)
+function listaCobros() {
+  const p = plazos(), hechos = datos.cobrados || {}, out = [];
+  Object.keys(datos.dias).sort().forEach(f => (datos.dias[f].tarjetas || []).forEach(t => {
+    const k = claveCanal(t);
+    let cfg = (p[k] && p[k][t.forma]) || { dias: 0, habiles: false, com: 0 };
+    if (cfg.promo !== undefined && DIAS_PROMO.includes(new Date(f + 'T12:00').getDay())) cfg = { ...cfg, com: cfg.promo };
+    const nCuotas = parseInt(t.forma) || 1;
+    const partes = /cuotas/.test(t.forma) && p['cuotas' + t.maq] === 'mensual' ? nCuotas : 1;
+    for (let i = 0; i < partes; i++) {
+      const bruto = Math.round(t.monto / partes * 100) / 100;
+      const com = Math.round(bruto * cfg.com) / 100;
+      const ret = Math.round(bruto * (p['iibb' + t.maq] || 0)) / 100;
+      const base = i === 0 ? f : sumarMeses(f, i);
+      const clave = t.id + '-' + i;
+      out.push({ clave, venta: f, cobro: fechaCobro(base, cfg), maq: t.maq, terminal: nombreMaq(t), tarjeta: t.tarjeta, forma: t.forma,
+        parte: partes > 1 ? `cuota ${i + 1} de ${partes}` : '', bruto, com, ret, neto: bruto - com - ret, cobrado: !!hechos[clave] });
+    }
+  }));
+  return out.sort((a, b) => a.cobro.localeCompare(b.cobro) || a.venta.localeCompare(b.venta));
+}
+let cobrosTodos = false;
+function cobrosVer(todos) {
+  cobrosTodos = todos;
+  document.getElementById('cbVerPend').classList.toggle('on', !todos);
+  document.getElementById('cbVerTodos').classList.toggle('on', todos);
+  dibujarCobros();
+}
+function marcarCobrado(clave, si) {
+  datos.cobrados = datos.cobrados || {};
+  if (si) datos.cobrados[clave] = true; else delete datos.cobrados[clave];
+  guardar(); dibujarCobros();
+}
+// Tilda "Cobrado" en los cupones que la terminal ya pagó (Mercado Pago: dinero liberado; Payway: fecha de acreditación).
+// Los cupones traídos con el botón se buscan por su número; los cargados a mano (suelen juntar varias pasadas)
+// se tildan cuando ya se pagaron TODAS las ventas de esa terminal de ese día.
+async function tildarCobrados(maq) {
+  if (!ES_APP) { alert('Esto funciona solo en el programa Caja Diaria MIO.'); return; }
+  const nom = MAQ[maq];
+  const pend = listaCobros().filter(c => c.maq === maq && !c.cobrado);
+  if (!pend.length) { alert('No hay cobros de ' + nom + ' pendientes.'); return; }
+  if (maq === 'MP') {
+    try { if (await api('mp_estado') !== 'si') { abrirClaveMP(); return; } } catch (e) { alert('No se pudo consultar: ' + e.message); return; }
+  }
+  if (maq === 'PW' && !(await pwExtensionLista('cobros'))) return;
+  const desde = pend.reduce((m, c) => c.venta < m ? c.venta : m, hoy());
+  abrirModal(`<h2>Cobros de ${nom}</h2><p class="hint" style="font-size:14px">Consultando en ${nom} las ventas desde el ${fechaCorta(desde)}…</p>`);
+  let ventas;
+  try { ventas = JSON.parse(await api((maq === 'MP' ? 'mp_liberados' : 'pw_liberados') + '?desde=' + desde + '&hasta=' + hoy())); }
+  catch (e) {
+    if (maq === 'PW' && e.message === 'sin sesion') {
+      pwEsperarIngreso('cobros');
+      return;
+    }
+    abrirModal(`<h2>${nom}</h2><p style="color:var(--neg)">${esc(e.message)}</p><div class="pie"><button class="btn" onclick="cerrarModal()">Cerrar</button></div>`); return;
+  }
+  aplicarCobrados(maq, pend, ventas);
+}
+function aplicarCobrados(maq, pend, ventas) {
+  const nom = MAQ[maq];
+  const porId = {}, porDia = {};
+  ventas.forEach(v => { porId[String(v.id)] = v; (porDia[v.venta] = porDia[v.venta] || []).push(v); });
+  const diaLiberado = f => (porDia[f] || []).length > 0 && porDia[f].every(v => v.liberado);
+  const cupones = {};
+  Object.values(datos.dias).forEach(d => (d.tarjetas || []).forEach(t => { cupones[t.id] = t; }));
+  datos.cobrados = datos.cobrados || {};
+  const tildados = [], faltan = [];
+  pend.forEach(c => {
+    const t = cupones[c.clave.split('-')[0]];
+    const v = t && t.extId ? porId[String(t.extId)] : null;
+    const ok = t && t.extId ? !!(v && v.liberado) : diaLiberado(c.venta);
+    if (ok) { datos.cobrados[c.clave] = true; tildados.push(c); } else faltan.push(c);
+  });
+  if (tildados.length) guardar();
+  dibujarCobros();
+  const sum = l => l.reduce((s, c) => s + c.neto, 0);
+  abrirModal(`<h2>Cobros de ${nom}</h2>
+    <p style="font-size:14.5px">${tildados.length ? `Se tildaron <b>${tildados.length}</b> ${tildados.length === 1 ? 'cobro' : 'cobros'} que ${nom} ya pagó (${fmt(sum(tildados))} a cobrar según la caja).` : nom + ' todavía no pagó ninguno de los cobros pendientes.'}</p>
+    ${faltan.length ? `<p style="font-size:14px">Quedan <b>${faltan.length}</b> pendientes (${fmt(sum(faltan))}): ${nom} todavía no los pagó${faltan.some(c => { const t = cupones[c.clave.split('-')[0]]; return !(t && t.extId) && !(porDia[c.venta] || []).length; }) ? ', o son cupones cargados a mano de días donde ' + nom + ' no muestra ventas (revisalos)' : ''}.</p>` : ''}
+    <div class="pie"><button class="btn" onclick="cerrarModal()">Listo</button></div>`);
+}
+// ---------- Payway desde el archivo que baja Mi Payway (v3.5, 01/12/2026) ----------
+// Respaldo (botón "Usar archivo"), por si Mi Payway no deja entrar desde la ventana de la caja: el dueño entra desde su Chrome de siempre,
+// en Cobros toca Descargar y elige acá ese archivo ("Movimientos Payway.csv"; también lee .xlsx).
+const PW_MARCAS = [['american express', 'American Express'], ['amex', 'American Express'], ['visa', 'Visa'], ['mastercard', 'Mastercard'],
+  ['cabal', 'Cabal'], ['naranja', 'Naranja'], ['maestro', 'Maestro']];
+const PW_CUOTAS_MIPYME = { 13: 3, 16: 6 };   // Cuotas MiPyME: en la terminal 13 = 3 cuotas, 16 = 6 cuotas
+function pwNorm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function pwFecha(v) {
+  if (v instanceof Date) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
+  const s = String(v == null ? '' : v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  return '';
+}
+function pwHora(v) {
+  if (v instanceof Date) return [v.getHours(), v.getMinutes(), v.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+  if (typeof v === 'number' && v < 1) { const t = Math.round(v * 86400); return [t / 3600 | 0, (t % 3600) / 60 | 0, t % 60].map(n => String(n).padStart(2, '0')).join(':'); }
+  const m = String(v == null ? '' : v).trim().match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  return m ? m[1].padStart(2, '0') + ':' + m[2] + ':' + (m[3] || '00') : '';
+}
+function pwNum(v) {
+  if (typeof v === 'number') return v;
+  let s = String(v == null ? '' : v).replace(/[$\s]/g, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');   // 297.800,00 → 297800.00
+  return parseFloat(s) || 0;
+}
+// Lee el archivo y devuelve los cupones con la misma forma que antes traía Payway por internet
+function pwLeerArchivo(buf) {
+  const wb = XLSX.read(buf, { type: 'array', raw: true, cellDates: true });
+  const filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+  const iCab = filas.findIndex(f => { const n = f.map(pwNorm); return n.includes('fecha aprobado') && n.includes('monto bruto'); });
+  if (iCab < 0) throw new Error('Este archivo no es el de Payway. Tiene que ser el que se baja en Mi Payway → Cobros → Descargar (se llama “Movimientos Payway”).');
+  const cab = filas[iCab].map(pwNorm);
+  const col = n => cab.indexOf(n);
+  const c = { fecha: col('fecha aprobado'), hora: col('hora de aprobacion'), acred: col('fecha acreditado'), estado: col('estado actual'), tipo: col('tipo de operacion'),
+    terminal: col('nro terminal'), medio: col('medio de pago'), monto: col('monto bruto'), comp: col('nro comprobante'), cuotas: col('cant de cuotas') };
+  const val = (f, k) => c[k] < 0 ? '' : f[c[k]];
+  const cupones = [];
+  filas.slice(iCab + 1).forEach(f => {
+    const fecha = pwFecha(val(f, 'fecha'));
+    if (!fecha) return;   // las rechazadas vienen sin fecha
+    const hora = pwHora(val(f, 'hora'));
+    const medio = pwNorm(val(f, 'medio'));
+    const marca = PW_MARCAS.find(m => medio.startsWith(m[0]));
+    let tarjeta = marca ? marca[1] : 'Otra', forma;
+    let cuotas = parseInt(val(f, 'cuotas')) || 0;
+    cuotas = PW_CUOTAS_MIPYME[cuotas] || cuotas;
+    if (medio.includes('debito')) { forma = 'Débito'; if (['Visa', 'Mastercard', 'Cabal'].includes(tarjeta)) tarjeta += ' Débito'; }
+    else forma = cuotas <= 1 ? '1 pago' : cuotas + ' cuotas';
+    const acredita = pwFecha(val(f, 'acred'));
+    cupones.push({
+      id: String(val(f, 'terminal')).trim() + '-' + String(val(f, 'comp')).trim() + '-' + fecha + 'T' + hora,
+      venta: fecha, hora: hora.slice(0, 5), acredita, monto: pwNum(val(f, 'monto')), tarjeta, forma, canal: '',
+      estado: String(val(f, 'estado')).trim().toUpperCase(), anulacion: pwNorm(val(f, 'tipo')).startsWith('anul'),
+    });
+  });
+  // Una anulación cancela la venta del mismo día por el mismo monto, tarjeta y forma
+  cupones.filter(x => x.anulacion).forEach(a => {
+    a.estado = 'ANULACION';
+    const v = cupones.find(x => !x.anulacion && x.estado !== 'ANULADA' && x.venta === a.venta && x.monto === a.monto && x.tarjeta === a.tarjeta && x.forma === a.forma);
+    if (v) v.estado = 'ANULADA';
+  });
+  cupones.sort((a, b) => (a.venta + a.hora).localeCompare(b.venta + b.hora));
+  return cupones;
+}
+// Payway se abre en el Chrome de siempre del dueño (perfil de mioparquepatricios): desde una ventana de la caja Mi Payway
+// rechaza el ingreso. La extensión "Caja MIO - Payway" de ese Chrome le pasa la sesión a la caja (v3.7, 02/12/2026).
+// Sin sesión: el programa abrió Mi Payway en ese Chrome; apenas el dueño entra, la caja sigue sola.
+let pwEspera = 0;
+function pwEsperarIngreso(para) {
+  const seguir = () => para === 'ventas' ? traerVentas('PW') : para === 'todo' ? cargarTodoPW() : tildarCobrados('PW');
+  abrirModal(`<h2>Entrá a Mi Payway</h2>
+    <p style="font-size:14px">Se abrió <b>Mi Payway</b> en tu Chrome de siempre (el de mioparquepatricios). Si te lo pide, iniciá sesión ahí (una vez por día alcanza).</p>
+    <p style="font-size:14px">Apenas entres, volvé a esta ventana: la caja trae los datos sola.</p>
+    <p id="pwEspMsg" class="hint" style="font-size:13.5px">Esperando que entres a Mi Payway…</p>
+    <div class="pie"><button class="btn sec" onclick="pwPedirArchivo('${para}')">Usar archivo</button><span style="flex:1"></span><button class="btn sec" onclick="${para === 'todo' ? 'todoSinPW()' : 'cerrarModal()'}">Cancelar</button>
+      <button class="btn" id="pwEspBtn">Probar de nuevo</button></div>`);
+  document.getElementById('pwEspBtn').onclick = seguir;
+  const mia = ++pwEspera, inicio = Date.now();
+  (async function mirar() {
+    while (mia === pwEspera && document.getElementById('pwEspMsg') && Date.now() - inicio < 15 * 60000) {
+      await new Promise(r => setTimeout(r, 3000));
+      if (mia !== pwEspera || !document.getElementById('pwEspMsg')) return;
+      if (await api('pw_sesion').catch(() => 'no') === 'si') { pwEspera++; seguir(); return; }
+    }
+  })();
+}
+// La primera vez hay que agregarle al Chrome de siempre la extensión "Caja MIO - Payway" (la arma el programa).
+async function pwExtensionLista(para) {
+  try { if (await api('pw_extension') === 'si') return true; } catch (e) { return true; }
+  abrirModal(`<h2>Conectar Payway con la caja (una sola vez)</h2>
+    <p style="font-size:14px">Para que la caja traiga sola las ventas de Payway desde tu Chrome de siempre, hay que agregarle a ese Chrome una extensión de la caja. Se hace una sola vez:</p>
+    <ol style="font-size:14px;line-height:1.8;padding-left:20px;margin:6px 0">
+      <li>Tocá <button class="btn sec" onclick="api('pw_carpeta_extension').catch(e => alert(e.message))">Abrir carpeta de la extensión</button> (se abre la carpeta <b>Extension Payway</b>; dejala abierta).</li>
+      <li>Tocá <button class="btn sec" onclick="api('pw_abrir_extensiones').catch(e => alert(e.message))">Abrir extensiones de Chrome</button>.</li>
+      <li>En esa página, arriba a la derecha, prendé <b>Modo de desarrollador</b>.</li>
+      <li>Tocá <b>Cargar descomprimida</b> (arriba a la izquierda) y elegí la carpeta <b>Extension Payway</b>.</li>
+      <li>Tocá <button class="btn sec" onclick="api('pw_abrir_mi_chrome').catch(e => alert(e.message))">Abrir Mi Payway en mi Chrome</button> y entrá si te lo pide.</li>
+    </ol>
+    <p id="pwExtMsg" class="hint" style="font-size:13.5px">Cuando la extensión quede instalada, la caja sigue sola.</p>
+    <div class="pie"><button class="btn sec" onclick="pwPedirArchivo('${para}')">Usar archivo</button><span style="flex:1"></span><button class="btn sec" onclick="${para === 'todo' ? 'todoSinPW()' : 'cerrarModal()'}">Cancelar</button>
+      <button class="btn" id="pwExtBtn">Listo, probar</button></div>`);
+  const seguir = () => para === 'ventas' ? traerVentas('PW') : para === 'todo' ? cargarTodoPW() : tildarCobrados('PW');
+  const mia = ++pwEspera;
+  document.getElementById('pwExtBtn').onclick = async () => {
+    const msg = document.getElementById('pwExtMsg');
+    if (await api('pw_extension').catch(() => 'no') === 'si') { pwEspera++; seguir(); return; }
+    msg.style.color = 'var(--neg)';
+    msg.textContent = 'La extensión todavía no avisó (puede tardar hasta medio minuto). Revisá que en Extensiones de Chrome aparezca “Caja MIO - Payway” prendida.';
+  };
+  (async function mirar() {   // la extensión avisa al instalarse y cada 30 s: seguir sola apenas avise
+    const inicio = Date.now();
+    while (mia === pwEspera && document.getElementById('pwExtMsg') && Date.now() - inicio < 30 * 60000) {
+      await new Promise(r => setTimeout(r, 3000));
+      if (mia !== pwEspera || !document.getElementById('pwExtMsg')) return;
+      if (await api('pw_extension').catch(() => 'no') === 'si') { pwEspera++; seguir(); return; }
+    }
+  })();
+  return false;
+}
+function pwPedirArchivo(para) {
+  const titulo = para === 'ventas' ? 'Payway · ' + fechaCorta(fechaActual) : para === 'todo' ? 'Payway · ' + fechaCorta(todoRes.fecha) : 'Cobros de Payway';
+  abrirModal(`<h2>${titulo}</h2>
+    <p style="font-size:14px"><b>1.</b> Tocá <b>Abrir Mi Payway</b>: se abre en tu Chrome de siempre (el de tu cuenta de Gmail), donde ya entrás. Ahí andá a <b>Cobros</b>, elegí los últimos 30 días y tocá <b>Descargar</b>.</p>
+    <p><button class="btn sec" onclick="api('pw_abrir_mi_chrome').catch(e => alert('No se pudo abrir Chrome: ' + e.message))">Abrir Mi Payway en mi Chrome</button></p>
+    <p style="font-size:14px"><b>2.</b> Tocá <b>Elegir archivo</b> y buscá en <b>Descargas</b> el archivo <b>Movimientos Payway</b> (si hay varios, el más nuevo: el del número más alto entre paréntesis).</p>
+    <p id="pwMsg" class="hint" style="font-size:13.5px"></p>
+    <input type="file" id="pwArch" accept=".csv,.xlsx,.xls" style="display:none" onchange="pwArchivoElegido(this.files[0], '${para}')">
+    <div class="pie"><button class="btn sec" onclick="${para === 'todo' ? 'todoSinPW()' : 'cerrarModal()'}">Cancelar</button><button class="btn" onclick="document.getElementById('pwArch').click()">Elegir archivo</button></div>`);
+}
+async function pwArchivoElegido(archivo, para) {
+  if (!archivo) return;
+  const msg = document.getElementById('pwMsg');
+  let todos;
+  try { todos = pwLeerArchivo(await archivo.arrayBuffer()); }
+  catch (e) { msg.style.color = 'var(--neg)'; msg.textContent = e.message.replace(/^Error: /, ''); return; }
+  if (!todos.length) { msg.style.color = 'var(--neg)'; msg.textContent = 'El archivo no tiene ventas. Revisá las fechas que elegiste en Mi Payway.'; return; }
+  const ultima = todos.reduce((m, x) => x.venta > m ? x.venta : m, '');
+  const primera = todos.reduce((m, x) => x.venta < m ? x.venta : m, ultima);
+  if (para === 'todo') {
+    const f = todoRes.fecha, delDia = todos.filter(x => x.venta === f);
+    if (!delDia.length && (f > ultima || f < primera)) {
+      msg.style.color = 'var(--neg)';
+      msg.textContent = `Ese archivo tiene ventas del ${fechaCorta(primera)} al ${fechaCorta(ultima)} y no incluye el ${fechaCorta(f)}. Bajalo de nuevo desde Mi Payway (o elegí el más nuevo).`;
+      return;
+    }
+    todoRes.PW = todoAplicar('PW', delDia);
+    todoResumen();
+  } else if (para === 'ventas') {
+    const delDia = todos.filter(x => x.venta === fechaActual);
+    if (!delDia.length && (fechaActual > ultima || fechaActual < primera)) {
+      msg.style.color = 'var(--neg)';
+      msg.textContent = `Ese archivo tiene ventas del ${fechaCorta(primera)} al ${fechaCorta(ultima)} y no incluye el ${fechaCorta(fechaActual)}. Bajalo de nuevo desde Mi Payway (o elegí el más nuevo).`;
+      return;
+    }
+    ventasTraidas = delDia; maqTraida = 'PW';
+    revisarVentas('archivo de Mi Payway');
+  } else {
+    const pend = listaCobros().filter(c => c.maq === 'PW' && !c.cobrado);
+    const h = hoy();
+    aplicarCobrados('PW', pend, todos.map(x => ({ id: x.id, venta: x.venta, monto: x.monto, liberado: x.estado === 'ACREDITADO' || (!!x.acredita && x.acredita <= h) })));
+  }
+}
+function dibujarCobros() {
+  const lista = listaCobros(), h = hoy(), en7 = sumarDias(h, 7);
+  const pend = lista.filter(c => !c.cobrado);
+  const sum = (l, k) => l.reduce((s, c) => s + c[k], 0);
+  const deHoy = pend.filter(c => c.cobro === h), semana = pend.filter(c => c.cobro > h && c.cobro <= en7);
+  const atrasados = pend.filter(c => c.cobro < h);
+  document.getElementById('cbPend').textContent = fmt(sum(pend, 'neto'));
+  document.getElementById('cbPendS').textContent = pend.length + (pend.length === 1 ? ' cobro' : ' cobros') + (atrasados.length ? ` · ${atrasados.length} ${atrasados.length === 1 ? 'ya debería haber entrado' : 'ya deberían haber entrado'}` : '');
+  document.getElementById('cbHoy').textContent = fmt(sum(deHoy, 'neto'));
+  document.getElementById('cbHoyS').textContent = deHoy.length ? deHoy.length + (deHoy.length === 1 ? ' cobro' : ' cobros') : 'nada para hoy';
+  document.getElementById('cbSemana').textContent = fmt(sum(semana, 'neto'));
+  document.getElementById('cbCom').textContent = fmt(sum(pend, 'com') + sum(pend, 'ret'));
+
+  const ver = cobrosTodos ? lista : pend;
+  let html = '<tr><th>Se cobra</th><th>Venta del</th><th>Terminal</th><th>Tarjeta</th><th>Forma</th><th class="r">Vendido</th><th class="r">Comisión</th><th class="r">Ret. IIBB</th><th class="r">A cobrar</th><th style="text-align:center">Cobrado</th></tr>';
+  if (!ver.length) html += `<tr><td colspan="10" class="vacio">${lista.length ? 'No queda nada pendiente de cobro' : 'Todavía no hay ventas con tarjeta cargadas'}</td></tr>`;
+  const fechas = [...new Set(ver.map(c => c.cobro))];
+  fechas.forEach(fc => {
+    const del = ver.filter(c => c.cobro === fc);
+    const tarde = fc < h && del.some(c => !c.cobrado);
+    const etiqueta = fc === h ? ' · HOY' : tarde ? ' · ya debería estar' : '';
+    html += `<tr><td colspan="8" style="background:#f8fafc;font-weight:650;color:${tarde ? 'var(--warn)' : fc === h ? 'var(--pos)' : 'var(--text)'}">${fechaLarga(fc)}${etiqueta}</td>` +
+      `<td class="r" style="background:#f8fafc;font-weight:700">${fmt(sum(del.filter(c => !c.cobrado || cobrosTodos), 'neto'))}</td><td style="background:#f8fafc"></td></tr>`;
+    del.forEach(c => {
+      html += `<tr style="${c.cobrado ? 'color:var(--muted)' : ''}"><td></td><td>${diaSemana(c.venta)} ${fechaCorta(c.venta)}</td><td><span class="badge b-${c.maq.toLowerCase()}">${c.terminal}</span></td>` +
+        `<td>${esc(c.tarjeta)}</td><td>${c.forma}${c.parte ? ' <span class="pct">' + c.parte + '</span>' : ''}</td><td class="r">${fmt(c.bruto)}</td><td class="r" style="color:var(--neg)">− ${fmt(c.com)}</td><td class="r" style="color:var(--neg)">${c.ret ? '− ' + fmt(c.ret) : '–'}</td>` +
+        `<td class="r"><b>${fmt(c.neto)}</b></td><td style="text-align:center"><input type="checkbox" style="width:18px;height:18px;cursor:pointer" ${c.cobrado ? 'checked' : ''} onchange="marcarCobrado('${c.clave}', this.checked)"></td></tr>`;
+    });
+  });
+  if (ver.length) html += `<tr class="tot"><td colspan="5">Total</td><td class="r">${fmt(sum(ver, 'bruto'))}</td><td class="r">− ${fmt(sum(ver, 'com'))}</td><td class="r">− ${fmt(sum(ver, 'ret'))}</td><td class="r">${fmt(sum(ver, 'neto'))}</td><td></td></tr>`;
+  document.getElementById('tablaCobros').innerHTML = html;
+
+  // Tabla de plazos (no se redibuja mientras se está escribiendo en ella)
+  if (document.getElementById('cbPlazos').contains(document.activeElement)) return;
+  const p = plazos();
+  // QR y Link usan la retención y el modo de cuotas de Mercado Pago (se cargan en la tabla de Point)
+  document.getElementById('cbPlazos').innerHTML = ['MP', 'MPQR', 'MPLink', 'PW'].map(m => `<div><h2 style="font-size:15px;margin:6px 0 10px"><span class="badge b-${m.slice(0, 2).toLowerCase()}">${PLAZO_NOMBRE[m]}</span></h2>
+    <table><tr><th>Forma</th><th class="r">Días</th><th>Tipo de días</th><th class="r">Comisión %</th></tr>` +
+    formasDe(m).filter(f => p[m][f]).map(f => { const c = p[m][f]; return `<tr><td>${f}</td>
+      <td class="r"><input type="number" min="0" value="${c.dias}" style="width:70px;height:32px;text-align:right" onchange="setPlazo('${m}','${f}','dias',this.value)"></td>
+      <td><select style="height:32px;width:120px" onchange="setPlazo('${m}','${f}','habiles',this.value)"><option value="0"${c.habiles ? '' : ' selected'}>corridos</option><option value="1"${c.habiles ? ' selected' : ''}>hábiles</option></select></td>
+      <td class="r"><input value="${String(c.com).replace('.', ',')}" style="width:70px;height:32px;text-align:right" onchange="setPlazo('${m}','${f}','com',this.value)"></td></tr>` +
+      (c.promo !== undefined ? `<tr><td colspan="3" class="pct">${f} con promo (miércoles y sábados)</td>
+      <td class="r"><input value="${String(c.promo).replace('.', ',')}" style="width:70px;height:32px;text-align:right" onchange="setPlazo('${m}','${f}','promo',this.value)"></td></tr>` : ''); }).join('') +
+    (m.length > 2 ? '</table><div class="hint">La retención de Ingresos Brutos y el modo de cuotas son los de Mercado Pago · Point.</div></div>' :
+    `</table><label>Retención Ingresos Brutos (% de lo vendido)</label><input value="${String(p['iibb' + m] || 0).replace('.', ',')}" style="width:70px;height:32px;text-align:right" onchange="setRetencion('${m}',this.value)">
+    <label>Ventas en cuotas</label><select style="height:32px" onchange="setModoCuotas('${m}',this.value)">
+      <option value="junto"${p['cuotas' + m] !== 'mensual' ? ' selected' : ''}>Me pagan todo junto</option>
+      <option value="mensual"${p['cuotas' + m] === 'mensual' ? ' selected' : ''}>Me pagan una cuota por mes</option></select></div>`)).join('');
+}
+
+// ---------- Excel y copias ----------
+function exportarExcel() {
+  const fs = diasDelMes();
+  if (!fs.length) { alert('No hay días registrados en este mes.'); return; }
+  if (typeof XLSX === 'undefined') { alert('No se pudo cargar la herramienta de Excel.'); return; }
+  const mes = document.getElementById('mesHist').value;
+  const t = totalesMes(fs);
+  const resumenMes = [
+    ['Resumen de ' + nombreMes(mes), ''], ['', ''],
+    ['VENTAS', ''], ['Efectivo', t.ef], ['Mercado Pago', t.mp], ['Payway', t.pw], ['Total vendido', t.tot], ['', ''],
+    ['GASTOS', t.g], ['', ''],
+    ['MOVIMIENTOS', ''], ['Caja → Reserva', t.aRes], ['Otros ingresos a Reserva', t.ingRes], ['Reserva → Caja', t.deRes],
+    ['Caja → Banco', t.aBanco], ['Reserva → Banco', t.resBanco], ['Retiro Marcelo', t.retM], ['Retiro Rubén', t.retR], ['Retiros anteriores (dueño)', t.ret], ['Adelantos de sueldo', t.adel],
+    ['Reserva al final del mes', saldoReserva(mes + '-31')], ['', ''],
+    ['ARQUEOS', ''], ['Faltantes', t.falt], ['Sobrantes', t.sobr], ['Diferencia neta', t.dif],
+  ];
+  const resumen = fs.map(f => {
+    const d = datos.dias[f], c = calcular(f);
+    return { 'Fecha': fechaCorta(f), 'Saldo inicial': c.inicial, 'Ventas efectivo': d.ventasEfectivo, 'De Reserva a Caja': c.deReserva, 'Gastos': c.gastos,
+      'Caja a Reserva': c.aReserva, 'Caja a Banco': c.aBanco, 'Retiro Marcelo': c.retMarcelo, 'Retiro Rubén': c.retRuben, 'Adelantos sueldo': c.adelantos,
+      'Debería haber': c.esperado, 'Contado': c.hayArqueo ? c.contado : '', 'Diferencia': c.hayArqueo ? c.dif : '',
+      'Retiro al cerrar': d.retiroCierre || 0, 'Destino retiro': d.retiroCierre ? d.retiroDestino : '', 'Queda para mañana': c.queda,
+      'Mercado Pago': c.mp, 'Payway': c.pw, 'Total vendido': c.total,
+      'Reserva al final del día': saldoReserva(f), 'Observaciones': d.notas || '' };
+  });
+  const tarjetas = fs.flatMap(f => datos.dias[f].tarjetas.map(x => ({ 'Fecha': fechaCorta(f), 'Terminal': nombreMaq(x), 'Tarjeta': x.tarjeta, 'Forma de pago': x.forma, 'Monto': x.monto })));
+  const resTarj = ['MP', 'PW'].flatMap(m => resumenTarjetas(fs.flatMap(f => datos.dias[f].tarjetas).filter(x => x.maq === m))
+    .map(r => ({ 'Terminal': MAQ[m], 'Tarjeta': r.tarjeta, 'Forma de pago': formaTxt(r), 'Cupones': r.cant, 'Monto': r.monto })));
+  const movs = fs.flatMap(f => movimientos(f).map(g => ({ 'Fecha': fechaCorta(f), 'Movimiento': TIPOS[g.tipo].txt, 'Detalle': g.concepto, 'Monto': g.monto })));
+  const vacio = [{ 'Sin datos': '' }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resumenMes), 'Resumen del mes');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(resumen), 'Día por día');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(resTarj.length ? resTarj : vacio), 'Tarjetas del mes');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tarjetas.length ? tarjetas : vacio), 'Cupones');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(movs.length ? movs : vacio), 'Gastos y movimientos');
+  guardarArchivo('Caja_MIO_' + mes + '.xlsx', XLSX.write(wb, { bookType: 'xlsx', type: 'base64' }));
+}
+
+function bajarCopia() {
+  const txt = JSON.stringify(datos, null, 1);
+  guardarArchivo('copia_caja_MIO_' + hoy() + '.json', btoa(unescape(encodeURIComponent(txt))));
+}
+function cargarCopia(arch) {
+  if (!arch) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const n = JSON.parse(r.result);
+      if (!n.dias) throw new Error('formato');
+      if (!confirm('Se van a reemplazar los datos actuales por los de la copia (' + Object.keys(n.dias).length + ' días). ¿Continuar?')) return;
+      datos = n; guardar(); dibujar(); alert('Copia cargada correctamente.');
+    } catch (e) { alert('Ese archivo no es una copia válida de la caja.'); }
+    document.getElementById('archCopia').value = '';
+  };
+  r.readAsText(arch);
+}
+
+// ---------- Inicio ----------
+async function iniciar() {
+  datos = await leerDatos();
+  document.getElementById('tTarjeta').innerHTML = TARJETAS.map(t => `<option>${t}</option>`).join('');
+  llenarFormas();
+  document.getElementById('tTarjeta').addEventListener('change', e => { if (/Débito|Maestro/.test(e.target.value)) document.getElementById('tForma').value = 'Débito'; });
+  document.getElementById('gMonto').addEventListener('keydown', e => { if (e.key === 'Enter') agregarGasto(); });
+  document.getElementById('gTipo').addEventListener('change', e => {
+    const adel = e.target.value === 'Adelanto';
+    document.getElementById('gConceptoLbl').textContent = adel ? 'Nombre del empleado' : 'Detalle';
+    document.getElementById('gConcepto').placeholder = adel ? 'Ej: Juan' : e.target.value === 'Reserva a Caja' ? 'Ej: Para tener cambio' : 'Ej: Flete, librería…';
+  });
+  if (!ES_APP) document.getElementById('boxTraer').style.display = 'none';
+  if (!ES_APP) document.getElementById('boxTildarMP').style.display = 'none';
+  if (ES_APP) document.getElementById('txtCopia').textContent = 'Los datos se guardan solos en Documentos › Caja Diaria MIO (con respaldo diario). Las copias y los Excel quedan en la subcarpeta Exportados.';
+  // Atajos en la dirección: #resumen, #reserva o #AAAA-MM-DD
+  const h = location.hash.slice(1);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(h)) fechaActual = h;
+  if (h === 'resumen') verTab('hist'); else if (h === 'reserva') verTab('reserva'); else if (h === 'cobros') verTab('cobros'); else verTab('dia');
+  document.getElementById('cargando').style.display = 'none';
+  if (ES_APP) {
+    api('log?m=' + encodeURIComponent('pagina lista ' + Object.keys(datos.dias).length + ' días'));
+    setInterval(() => api('ping').catch(() => {}), 15000);  // avisa al programa que la ventana sigue abierta
+    // Al cerrar la ventana: confirmar el campo que se estaba escribiendo y mandar el último guardado
+    window.addEventListener('pagehide', () => {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      if (datosCargados) navigator.sendBeacon(BASE_API + '/api/guardar?t=' + encodeURIComponent(CLAVE_APP), JSON.stringify(datos));
+      navigator.sendBeacon(BASE_API + '/api/cerrar?t=' + encodeURIComponent(CLAVE_APP), '');   // se tocó la X: el programa termina
+    });
+  }
+}
+</script>
+<script>
+// Caja Diaria MIO en el celular: MISMA página que la Caja de la PC, solo para mirar.
+// Reemplaza la lectura (baja los datos cifrados y los abre con la contraseña) y anula todo lo que guarda o modifica.
+(function () {
+  const LS_CLAVE = 'chequesMioClave', LS_OJO = 'cajaMioOjo';   // la contraseña es la misma de Cheques y Estadísticas
+  const $ = id => document.getElementById(id);
+  const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const poner = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  let cifrado = null, clave = null, paquete = null, ultima = 0;
+
+  // ---------- Solo lectura ----------
+  const nada = () => {};
+  guardar = nada;
+  ['setNum', 'setInicial', 'setTxt', 'agregarGasto', 'agregarReserva', 'borrarMov', 'anularMovRes', 'agregarTarjeta', 'editarTarjeta', 'borrarTarjeta',
+    'cargarEfectivoLince', 'cargarTodo', 'traerVentas', 'abrirClaveMP', 'tildarCobrados', 'marcarCobrado', 'cambiarBillete', 'cerrarCaja', 'reabrirCaja',
+    'borrarDia', 'plazosPorDefecto', 'setPlazo', 'setModoCuotas', 'setRetencion', 'cargarCopia', 'bajarCopia', 'exportarExcel'].forEach(f => { window[f] = nada; });
+
+  function trabar() {   // después de cada dibujo: los campos quedan para mirar
+    document.querySelectorAll('.contenido input, .contenido select, .contenido textarea').forEach(el => { el.disabled = true; el.placeholder = ''; });
+    document.querySelectorAll('.paso-t .ir').forEach(el => { if (el.firstChild.nodeType === 3) el.firstChild.data = 'Ver'; });
+    const nota = $('notaInicial');
+    nota.textContent = nota.textContent.replace(' Si no coincide, corregilo.', '').replace(/ Si se corrigió ese día.*$/, '');
+    document.querySelectorAll('#tablaCobros tr').forEach(tr => { const x = tr.querySelector('input[type=checkbox]'); if (x) tr.classList.toggle('cobrado', x.checked); });
+    $('ojoCel').textContent = reservaOculta() ? 'Mostrar saldo' : 'Ocultar saldo';
+  }
+  const dibujarPC = dibujar;
+  dibujar = function () { dibujarPC(); trabar(); };
+  const dibujarCobrosPC = dibujarCobros;
+  dibujarCobros = function () { dibujarCobrosPC(); trabar(); };
+  alternarReserva = function () { datos.ajustes = { ...(datos.ajustes || {}), ocultarReserva: !reservaOculta() }; poner(LS_OJO, reservaOculta() ? '1' : '0'); dibujar(); };
+
+  // El botón "atrás" del celular vuelve al resumen en vez de cerrar la app
+  const abrirPC = abrirPantalla, cerrarPC = cerrarPantalla;
+  abrirPantalla = function (p) { abrirPC(p); history.pushState({ p }, ''); };
+  cerrarPantalla = function () { if (history.state && history.state.p) history.back(); else cerrarPC(); };
+  window.addEventListener('popstate', () => { if (pantallaAbierta) cerrarPC(); });
+  const verTabPC = verTab;
+  verTab = function (t) { if (pantallaAbierta && history.state && history.state.p) history.replaceState(null, ''); verTabPC(t); };
+
+  // ---------- Datos ----------
+  const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  async function abrirDatos(c, cl) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(cl), 'PBKDF2', false, ['deriveKey']);
+    const llave = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(c.sal), iterations: c.iteraciones, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const plano = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(c.iv) }, llave, bytes(c.datos));
+    return JSON.parse(await new Response(new Blob([plano]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
+  async function bajar() {
+    const r = await fetch('caja.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }
+  function usar(p) {
+    paquete = p; datos = p.datos; ultima = Date.now();
+    const ojo = leer(LS_OJO);
+    if (ojo !== null) datos.ajustes = { ...(datos.ajustes || {}), ocultarReserva: ojo === '1' };
+    const f = p.cambio.slice(0, 10), h = p.cambio.slice(11, 16), el = $('actual');
+    el.textContent = 'Último cambio en la Caja de la PC: ' + (f === hoy() ? 'hoy' : diaSemana(f) + ' ' + fechaCorta(f)) + ' a las ' + h;
+    el.classList.toggle('viejo', f !== hoy());
+  }
+  function mostrar(p) {
+    usar(p);
+    verTab('dia');
+    $('cargando').style.display = 'none'; $('candado').hidden = true;
+  }
+  function pedirClave() { $('cargando').style.display = 'none'; $('candado').hidden = false; }
+
+  async function arrancar() {
+    $('tTarjeta').innerHTML = TARJETAS.map(t => `<option>${t}</option>`).join('');
+    llenarFormas();
+    try { cifrado = await bajar(); }
+    catch (e) {
+      $('cargando').innerHTML = '<div style="text-align:center;padding:20px">No hay conexión, o la PC todavía no subió la caja.<br><br><button class="btn" onclick="location.reload()">Probar de nuevo</button></div>';
+      return;
+    }
+    const g = leer(LS_CLAVE);
+    if (g) {
+      let p = null;
+      try { p = await abrirDatos(cifrado, g); } catch (e) {}
+      if (p) { clave = g; mostrar(p); return; }
+    }
+    pedirClave();
+  }
+  $('formClave').addEventListener('submit', async e => {
+    e.preventDefault();
+    const c = $('claveCel').value.trim();
+    $('errClave').textContent = 'Abriendo…';
+    let p;
+    try { p = await abrirDatos(cifrado, c); } catch (x) { $('errClave').textContent = 'Contraseña incorrecta'; return; }
+    clave = c; $('errClave').textContent = '';
+    if ($('recordarCel').checked) poner(LS_CLAVE, c);
+    mostrar(p);
+  });
+  $('salirCel').addEventListener('click', () => { if (confirm('¿Olvidar la contraseña en este celular? También se borra para Cheques y Estadísticas.')) { poner(LS_CLAVE, null); location.reload(); } });
+
+  // Con la app abierta (o al volver a ella) busca cambios sin mover lo que se está mirando
+  async function refrescar() {
+    if (!paquete || document.hidden || Date.now() - ultima < 60000) return;
+    ultima = Date.now();
+    try {
+      const c = await bajar();
+      if (c.datos === cifrado.datos) { usar(paquete); return; }
+      const p = await abrirDatos(c, clave);
+      cifrado = c; usar(p); dibujar();
+    } catch (e) {}   // sin conexión: queda lo que se estaba viendo
+  }
+  setInterval(refrescar, 5 * 60000);
+  document.addEventListener('visibilitychange', refrescar);
+
+  // ---------- Instalar como app ----------
+  let aviso = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso = e; $('instalarCel').hidden = false; });
+  window.addEventListener('appinstalled', () => { $('instalarCel').hidden = true; });
+  $('instalarCel').addEventListener('click', async () => { if (!aviso) return; aviso.prompt(); await aviso.userChoice; aviso = null; $('instalarCel').hidden = true; });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+  arrancar();
+})();
+</script>
+</body>
+</html>
