@@ -318,7 +318,7 @@ input:disabled,select:disabled,textarea:disabled{background:#f8fafc;color:var(--
       <button id="tab-cobros" onclick="verTab('cobros')"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/></svg>Cobros</button>
     </nav>
     <div class="side-res"><div class="fila-r"><div class="t">Saldo en reserva</div><button class="ojo" id="btnOjo" onclick="alternarReserva()" title="Mostrar u ocultar el importe de la reserva"></button></div><div class="v num" id="topReserva">$ 0</div></div>
-    <div class="side-ver">Versión 3.15 · 19/12/2026</div>
+    <div class="side-ver">Versión 3.16 · 24/12/2026</div>
   </aside>
 
   <div class="main">
@@ -594,13 +594,21 @@ const CLAVE_APP = PARAMS.get('t');
 const ES_APP = !!CLAVE_APP;
 const BASE_API = PARAMS.get('p') ? 'http://127.0.0.1:' + PARAMS.get('p') : '';   // servidor interno del programa
 let datosCargados = !ES_APP;   // en el programa no se guarda nada hasta haber leído bien los datos
+// v3.16: las consultas (todo menos guardar) tienen un tiempo límite, así un cartel de "Buscando…" nunca queda para siempre.
+// Guardar NO se corta: un guardado viejo que termina tarde podría pisar a uno más nuevo.
+const LIMITE_API = 4 * 60000;
 function api(ruta, cuerpo) {
   const url = BASE_API + '/api/' + ruta + (ruta.includes('?') ? '&' : '?') + 't=' + encodeURIComponent(CLAVE_APP);
-  return fetch(url, cuerpo === undefined ? {} : { method: 'POST', body: cuerpo }).then(async r => {
+  const corte = cuerpo === undefined ? new AbortController() : null;
+  const reloj = corte ? setTimeout(() => corte.abort(), LIMITE_API) : 0;
+  return fetch(url, corte ? { signal: corte.signal } : { method: 'POST', body: cuerpo }).then(async r => {
     const txt = await r.text();
     if (!r.ok) throw new Error(txt || ('error ' + r.status));
     return txt;
-  });
+  }).catch(e => {
+    if (corte && corte.signal.aborted) throw new Error('Tardó demasiado y no respondió. Probá de nuevo.');
+    throw e;
+  }).finally(() => clearTimeout(reloj));
 }
 const BILLETES = [20000, 10000, 2000, 1000, 500, 200, 100, 50, 20, 10];
 const TARJETAS = ['Visa', 'Mastercard', 'American Express', 'Cabal', 'Naranja', 'Maestro', 'Visa Débito', 'Mastercard Débito', 'Cabal Débito', 'Otra'];
@@ -1748,9 +1756,16 @@ function pwEsperarIngreso(para) {
   document.getElementById('pwEspBtn').onclick = seguir;
   const mia = ++pwEspera, inicio = Date.now();
   (async function mirar() {
-    while (mia === pwEspera && document.getElementById('pwEspMsg') && Date.now() - inicio < 15 * 60000) {
+    // v3.16: sigue revisando mientras el cartel esté abierto (antes a los 15 minutos dejaba de mirar sin avisar y parecía colgada)
+    while (mia === pwEspera && document.getElementById('pwEspMsg')) {
       await new Promise(r => setTimeout(r, 3000));
-      if (mia !== pwEspera || !document.getElementById('pwEspMsg')) return;
+      const msg = document.getElementById('pwEspMsg');
+      if (mia !== pwEspera || !msg) return;
+      const min = Math.floor((Date.now() - inicio) / 60000);
+      if (min >= 1) {
+        msg.style.color = 'var(--warn)';
+        msg.textContent = `La caja NO está colgada: hace ${min} ${min === 1 ? 'minuto' : 'minutos'} que espera a Payway. Si ya entraste, actualizá la página de Mi Payway (tecla F5). Si no, tocá Cancelar y seguí usando la caja.`;
+      }
       if (await api('pw_sesion').catch(() => 'no') === 'si') { pwEspera++; seguir(); return; }
     }
   })();
